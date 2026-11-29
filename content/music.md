@@ -17,4 +17,10 @@ tracks:
   - id: "velikiy-papa-denis"
     title: "Великий папа Денис"
     src: "/music/Великий папа Денис.mp3"
+  - id: "belyi-kot-belyash"
+    title: "Белый кот Беляш"
+    src: "/music/Белый кот Беляш.mp3"
+  - id: "sugroby-u-otryada"
+    title: "Сугробы у отряда"
+    src: "/music/Сугробы у отряда.mp3"
 ---
