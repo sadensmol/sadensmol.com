@@ -84,6 +84,7 @@ The task runs start to finish in one push.
   implementation high effort, read-only runners a cheaper model.
 - **Pair programming between agents.** `--pair` opens a writer and a read-only reviewer of a
   *different* agent kind — Claude Code writes, OpenCode reviews, or the other way round.
+  Hard decisions are agreed by both before a line is typed.
 - **Every decision is on the record.** Each choice the agent made alone, and each question
   and answer, is logged. You audit them later with `reviewd` and `reviewq` instead of
   babysitting the session.
@@ -97,11 +98,13 @@ through `agtermctl`, and the agents build their own layout.
 | agterm | What the task flow does with it |
 |---|---|
 | **Workspace** | One per company. Its name tells `/task` which company plugin to load — no config, no flags. |
-| **Session** | One per task, named after the ticket, tinted in the project color and flagged. |
+| **Session** | One per task, named after the ticket, tinted in the project color and flagged, so the flagged view lists every live task. |
 | **Split** | Pair mode: the writer on the left, the reviewer on the right. |
 | **Companions** | Test runs, infra, consoles and reviews hang under their task and fold away. |
-| **Page companions** | Status reports, diffs and explainers open as local HTML pages next to the task. |
+| **Page companions** | Status reports, diffs and explainers open as local HTML pages next to the task — never a file path to open by hand. |
+| **HUD** | A small spinner over the session while the agent collects status or waits. |
 | **Agent status** | Each row shows active, blocked or completed, so you see which agent needs you. |
 
 **Your focus is sacred.** Every session opens in the background. An agent never switches
-your view; it only marks the row that needs you.
+your view; it only marks the row that needs you. You work on one task while five others
+run, and you jump in only at a checkpoint.
