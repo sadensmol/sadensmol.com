@@ -11,4 +11,10 @@ tracks:
   - id: "ded-moroz-idet"
     title: "Дед Мороз идет!"
     src: "/music/Дед Мороз идет!.mp3"
+  - id: "dyadya-vasya-povelitel-pomoyki"
+    title: "Дядя Вася повелитель помойки"
+    src: "/music/Дядя Вася повелитель помойки.mp3"
+  - id: "velikiy-papa-denis"
+    title: "Великий папа Денис"
+    src: "/music/Великий папа Денис.mp3"
 ---
