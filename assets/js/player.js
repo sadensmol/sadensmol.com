@@ -8,8 +8,11 @@
   var audio = player.querySelector("audio");
   var bound = new WeakSet();
   var tracks = [];
-  // Kept when the visitor leaves the playlist's page, so the next song still starts.
-  var playlist = [];
+  var albums = [];
+  // Kept when the visitor leaves the album's page, so the next song still starts.
+  var queue = null;
+  var round = [];
+  var shuffled = new Set();
 
   function readState() {
     try {
@@ -28,10 +31,45 @@
     }
   }
 
+  function holds(album, src) {
+    return album.songs.some(function (song) {
+      return song.src === src;
+    });
+  }
+
+  function drawAlbums(src) {
+    albums.forEach(function (album) {
+      if (!album.element) return;
+
+      album.element.querySelector(".album-stop").disabled = !holds(album, src);
+      album.element.querySelector(".album-shuffle").setAttribute("aria-pressed", String(shuffled.has(album.id)));
+    });
+  }
+
   function markCurrent(src) {
     tracks.forEach(function (link) {
       link.ariaCurrent = link.getAttribute("href") === src ? "true" : null;
     });
+    drawAlbums(src);
+  }
+
+  function isQueue(album) {
+    return (
+      queue !== null &&
+      queue.id === album.id &&
+      queue.songs.map(srcOf).join("\n") === album.songs.map(srcOf).join("\n")
+    );
+  }
+
+  function followSong(src) {
+    var album =
+      albums.find(function (each) {
+        return holds(each, src);
+      }) || albums[0];
+    if (!album || isQueue(album)) return;
+
+    queue = album;
+    round = [src];
   }
 
   function load(state) {
@@ -39,6 +77,7 @@
     audio.src = state.src;
     audio.currentTime = state.time;
     player.hidden = false;
+    followSong(state.src);
     markCurrent(state.src);
     if (!state.playing) return;
 
@@ -56,12 +95,113 @@
     markCurrent(null);
   }
 
+  function close() {
+    stop();
+    try {
+      sessionStorage.removeItem(KEY);
+    } catch (err) {
+      console.warn("cannot remove the player state:", err);
+    }
+  }
+
   function play(song) {
     load({ src: song.src, title: song.title, time: 0, playing: true });
   }
 
   function songOf(link) {
     return { src: link.getAttribute("href"), title: link.textContent };
+  }
+
+  function srcOf(song) {
+    return song.src;
+  }
+
+  function randomOf(songs) {
+    return songs[Math.floor(Math.random() * songs.length)];
+  }
+
+  function albumOf(section) {
+    return {
+      id: section.getAttribute("data-album-id"),
+      element: section,
+      songs: Array.from(section.querySelectorAll(".track-play")).map(songOf),
+    };
+  }
+
+  function collectAlbums() {
+    var sections = Array.from(document.querySelectorAll("section.album"));
+    if (sections.length > 0) return sections.map(albumOf);
+    // A page with songs outside of albums plays them as one album.
+    return tracks.length > 0 ? [{ id: null, element: null, songs: tracks.map(songOf) }] : [];
+  }
+
+  function playIn(album, song) {
+    queue = album;
+    round = [song.src];
+    play(song);
+  }
+
+  function playAlbum(section) {
+    var album = albumOf(section);
+    if (album.songs.length === 0) return;
+
+    playIn(album, shuffled.has(album.id) ? randomOf(album.songs) : album.songs[0]);
+  }
+
+  function toggleShuffle(section) {
+    var id = section.getAttribute("data-album-id");
+    if (shuffled.has(id)) shuffled.delete(id);
+    else shuffled.add(id);
+    if (queue !== null && queue.id === id) round = [audio.getAttribute("src")];
+    drawAlbums(audio.getAttribute("src"));
+  }
+
+  function nextSong() {
+    var songs = queue.songs;
+    var src = audio.getAttribute("src");
+    if (!shuffled.has(queue.id)) {
+      var current = songs.findIndex(function (song) {
+        return song.src === src;
+      });
+      return songs[(current + 1) % songs.length];
+    }
+
+    var left = songs.filter(function (song) {
+      return !round.includes(song.src);
+    });
+    if (left.length === 0) {
+      round = [];
+      left =
+        songs.length > 1
+          ? songs.filter(function (song) {
+              return song.src !== src;
+            })
+          : songs;
+    }
+    var next = randomOf(left);
+    round.push(next.src);
+    return next;
+  }
+
+  function bindAlbum(section) {
+    var buttons = {
+      play: section.querySelector(".album-play"),
+      stop: section.querySelector(".album-stop"),
+      shuffle: section.querySelector(".album-shuffle"),
+    };
+    if (!buttons.play || !buttons.stop || !buttons.shuffle || bound.has(section)) return;
+
+    bound.add(section);
+    buttons.play.addEventListener("click", function () {
+      playAlbum(section);
+    });
+    buttons.stop.addEventListener("click", close);
+    buttons.shuffle.addEventListener("click", function () {
+      toggleShuffle(section);
+    });
+    Object.values(buttons).forEach(function (button) {
+      button.hidden = false;
+    });
   }
 
   function restore() {
@@ -72,7 +212,10 @@
 
   function collectTracks() {
     tracks = Array.from(document.querySelectorAll(".track-play"));
-    if (tracks.length > 0) playlist = tracks.map(songOf);
+    albums = collectAlbums();
+    albums.forEach(function (album) {
+      if (album.element) bindAlbum(album.element);
+    });
 
     tracks.forEach(function (link) {
       if (bound.has(link)) return;
@@ -82,28 +225,23 @@
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
         event.preventDefault();
-        play(songOf(link));
+        var song = songOf(link);
+        var album = albums.find(function (each) {
+          return holds(each, song.src);
+        });
+        if (album) playIn(album, song);
+        else play(song);
       });
     });
   }
 
   audio.onended = function () {
-    if (playlist.length === 0) return;
+    if (queue === null || queue.songs.length === 0) return;
 
-    var current = playlist.findIndex(function (song) {
-      return song.src === audio.getAttribute("src");
-    });
-    play(playlist[(current + 1) % playlist.length]);
+    play(nextSong());
   };
 
-  player.querySelector(".player-close").addEventListener("click", function () {
-    stop();
-    try {
-      sessionStorage.removeItem(KEY);
-    } catch (err) {
-      console.warn("cannot remove the player state:", err);
-    }
-  });
+  player.querySelector(".player-close").addEventListener("click", close);
 
   window.addEventListener("pagehide", function () {
     if (!audio.hasAttribute("src")) return;
@@ -130,6 +268,7 @@
 
   window.addEventListener("page:load", function () {
     collectTracks();
+    if (audio.hasAttribute("src")) followSong(audio.getAttribute("src"));
     markCurrent(audio.getAttribute("src"));
   });
 

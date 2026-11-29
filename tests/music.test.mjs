@@ -17,6 +17,9 @@ const SONGS = [
   { title: 'Сугробы у отряда', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
 ];
 const SONG_FILES = SONGS.map(({ title }) => `music/${title}.mp3`);
+const ALBUM_SONGS = ['Sustained Focus', 'Planning with CC', 'VS Code', 'Claude Code', 'Codex Fight'];
+const PAGE_SONGS = [...ALBUM_SONGS.map((title) => ({ title, file: `${title}.m4a` })), ...SONGS.map(({ title }) => ({ title, file: `${title}.mp3` }))];
+const SONG_FILE = /\.(mp3|m4a)$/i;
 
 let work;
 let site;
@@ -92,7 +95,7 @@ test('AC1 the music page is built with the title Music', () => {
 });
 
 test('AC1 the music page lists exactly the songs in order', () => {
-  assert.deepEqual(songLinks().map((link) => link.text), SONGS.map((song) => song.title));
+  assert.deepEqual(songLinks().map((link) => link.text), PAGE_SONGS.map((song) => song.title));
 });
 
 test('AC2 every page has the Music menu item between Skills and About', () => {
@@ -127,21 +130,21 @@ for (const { title, sha256 } of SONGS) {
 test('AC4 each song title links to its own published file', () => {
   const found = songLinks();
 
-  assert.deepEqual(found.map((link) => [link.text, pathOf(link.href)]), SONGS.map(({ title }) => [title, `/music/${title}.mp3`]));
+  assert.deepEqual(found.map((link) => [link.text, pathOf(link.href)]), PAGE_SONGS.map(({ title, file }) => [title, `/music/${file}`]));
   assert.deepEqual(found.filter((link) => !existsSync(join(site, pathOf(link.href)))), []);
 });
 
 test('AC4 no song title or file name contains "(1)"', () => {
-  const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => /\.mp3$/i.test(name))];
+  const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => SONG_FILE.test(name))];
 
-  assert.equal(names.length, SONGS.length * 2);
+  assert.equal(names.length, PAGE_SONGS.length * 2);
   assert.deepEqual(names.filter((name) => name.includes('(1)')), []);
 });
 
 test('every song title and file name is in Unicode NFC form', () => {
-  const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => /\.mp3$/i.test(name))];
+  const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => SONG_FILE.test(name))];
 
-  assert.equal(names.length, SONGS.length * 2);
+  assert.equal(names.length, PAGE_SONGS.length * 2);
   assert.deepEqual(names.filter((name) => name.normalize('NFC') !== name), []);
 });
 

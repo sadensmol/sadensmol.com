@@ -14,11 +14,15 @@ make add-post         # create a new post
 
 ## Music
 
-To add a song to the Music page:
+The Music page groups the songs into albums. The page shows one album at a time, with a tab bar above it. Each album has a Play album button that plays only the songs of this album in a loop, a Stop button and a Shuffle toggle.
 
-1. Put the mp3 file in `static/music/`.
-2. Add an entry to `tracks` in `content/music.md`, with the `id`, the `title` and the `src` (`/music/<file name>.mp3`). The `id` is the part of the share link after `/music/?play=`: use lowercase Latin letters, digits and dashes, keep it unique, and never change it later. The page lists the songs in this order.
-3. Add the song to `SONGS` in `tests/music.test.mjs`, in the same order as `tracks`, then run `npm ci && npm test`. Set the `title` and the `sha256` of the file (`sha256sum "static/music/<file name>.mp3"`). The tests expect `<title>.mp3` as the file name.
+To add a song to an album:
+
+1. Put the audio file (`.mp3` or `.m4a`) in `static/music/`, named `<title>.<extension>`.
+2. Add an entry to the `tracks` of the album in `albums` in `content/music.md`, with the `id`, the `title` and the `src` (`/music/<file name>`). The `id` is the part of the share link after `/music/?play=`: use lowercase Latin letters, digits and dashes, keep it unique over all albums, and never change it later. The album lists the songs in this order.
+3. Add the song to the song lists in the tests (`tests/music.test.mjs`, `tests/music-albums.test.mjs`), then run `npm ci && npm test`.
+
+To add an album, add an entry to `albums` in `content/music.md` with an `id` (lowercase Latin letters, digits and dashes; the tab link is `/music/#<id>`), a `title` and its `tracks`. The tab bar lists the albums in this order, and the first album shows by default.
 
 ## Email subscriptions
 
