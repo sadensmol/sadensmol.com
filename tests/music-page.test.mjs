@@ -12,6 +12,11 @@ const RELEASED_LINKS = {
   '/music/?play=tbilisis-mziani-sia': 'თბილისის მზიანი სია',
   '/music/?play=ded-moroz-idet': 'Дед Мороз идет!',
 };
+const NEW_SONGS = [
+  { id: 'dyadya-vasya-povelitel-pomoyki', title: 'Дядя Вася повелитель помойки' },
+  { id: 'velikiy-papa-denis', title: 'Великий папа Денис' },
+];
+const SONG_IDS = ['tbilisis-mziani-sia', 'ded-moroz-idet', ...NEW_SONGS.map(({ id }) => id)];
 
 let work;
 let site;
@@ -107,6 +112,41 @@ test('D-h2 the released share links still name their songs', () => {
   const titles = Object.fromEntries(rows().map((row) => [row['track-share'].href, row['track-play'].text]));
 
   for (const [href, title] of Object.entries(RELEASED_LINKS)) assert.equal(titles[href], title);
+});
+
+test('TECH-45 the rows are numbered Track 1 to Track 4', () => {
+  assert.deepEqual(rows().slice(0, 4).map((row) => row['track-number'].text), ['Track 1', 'Track 2', 'Track 3', 'Track 4']);
+});
+
+test('TECH-45 the play and download links of each new song point to its own file', () => {
+  const found = rows()
+    .filter((row) => NEW_SONGS.some(({ id }) => id === row.id))
+    .map((row) => [row.id, decodeURIComponent(row['track-play'].href), decodeURIComponent(row['track-download'].href), 'download' in row['track-download']]);
+
+  assert.deepEqual(found, NEW_SONGS.map(({ id, title }) => [id, `/music/${title}.mp3`, `/music/${title}.mp3`, true]));
+});
+
+test('TECH-45 the rows carry the share ids in order', () => {
+  assert.deepEqual(rows().slice(0, SONG_IDS.length).map((row) => row.id), SONG_IDS);
+});
+
+test('TECH-45 the share link of each new song names its id', () => {
+  const found = rows()
+    .filter((row) => NEW_SONGS.some(({ id }) => id === row.id))
+    .map((row) => [row.id, row['track-share'].href]);
+
+  assert.deepEqual(found, NEW_SONGS.map(({ id }) => [id, `/music/?play=${id}`]));
+});
+
+test('TECH-45 the share links name the four songs', () => {
+  const titles = Object.fromEntries(rows().map((row) => [row['track-share'].href, row['track-play'].text]));
+
+  const expected = {
+    ...RELEASED_LINKS,
+    ...Object.fromEntries(NEW_SONGS.map(({ id, title }) => [`/music/?play=${id}`, title])),
+  };
+
+  assert.deepEqual(Object.fromEntries(Object.keys(expected).map((href) => [href, titles[href]])), expected);
 });
 
 test('E-f every page loads the six scripts in order with matching integrity hashes', () => {

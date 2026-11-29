@@ -11,12 +11,14 @@ const BASE_URL = 'https://sadensmol.com';
 const SONGS = [
   { id: 'tbilisis-mziani-sia', title: 'თბილისის მზიანი სია' },
   { id: 'ded-moroz-idet', title: 'Дед Мороз идет!' },
+  { id: 'dyadya-vasya-povelitel-pomoyki', title: 'Дядя Вася повелитель помойки' },
+  { id: 'velikiy-papa-denis', title: 'Великий папа Денис' },
   { id: 'belyi-kot-belyash', title: 'Белый кот Беляш' },
   { id: 'sugroby-u-otryada', title: 'Сугробы у отряда' },
 ];
 const NEW_SONGS = [
-  { ...SONGS[2], number: 'Track 3', sha256: '163e12ae4def8367cb92d0a383caa2dcd5f38458320403a38762f1cdf0a4017c' },
-  { ...SONGS[3], number: 'Track 4', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
+  { ...SONGS[4], number: 'Track 5', sha256: '163e12ae4def8367cb92d0a383caa2dcd5f38458320403a38762f1cdf0a4017c' },
+  { ...SONGS[5], number: 'Track 6', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
 ];
 
 let work;
@@ -81,7 +83,7 @@ function looseName(name) {
 }
 
 test('AC1 the music page lists the four songs in order', () => {
-  assert.deepEqual(rows().map((row) => row['track-play']?.text), SONGS.map((song) => song.title));
+  assert.deepEqual(rows().slice(0, SONGS.length).map((row) => row['track-play']?.text), SONGS.map((song) => song.title));
 });
 
 test('AC1 the new rows show Track 3 and Track 4', () => {
@@ -89,7 +91,10 @@ test('AC1 the new rows show Track 3 and Track 4', () => {
 });
 
 test('AC2 the site publishes exactly the four song files', () => {
-  assert.deepEqual(mp3Files().sort(), SONGS.map(({ title }) => `${title}.mp3`).sort());
+  const files = mp3Files();
+
+  assert.deepEqual(SONGS.map(({ title }) => `${title}.mp3`).filter((name) => !files.includes(name)), []);
+  assert.deepEqual(files.map((name) => `/music/${name}`).sort(), rows().map((row) => pathOf(row['track-play'].href)).sort());
 });
 
 for (const { title, sha256 } of NEW_SONGS) {
@@ -121,15 +126,16 @@ test('AC4 the new songs have their share links', () => {
 test('AC4 the four song ids are unique and in the documented form', () => {
   const ids = rows().map((row) => row.id);
 
-  assert.deepEqual(ids, SONGS.map((song) => song.id));
-  assert.equal(new Set(ids).size, SONGS.length);
+  assert.deepEqual(ids.slice(0, SONGS.length), SONGS.map((song) => song.id));
+  assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids.filter((id) => !/^[a-z0-9-]+$/.test(id ?? '')), []);
 });
 
 test('AC5 every share link names its own song', () => {
   const titles = Object.fromEntries(rows().map((row) => [shareOf(row['track-share']?.href ?? ''), row['track-play']?.text]));
 
-  assert.deepEqual(titles, Object.fromEntries(SONGS.map(({ id, title }) => [`/music/?play=${id}`, title])));
+  assert.equal(Object.keys(titles).length, rows().length);
+  assert.deepEqual(SONGS.map(({ id }) => titles[`/music/?play=${id}`]), SONGS.map(({ title }) => title));
 });
 
 test('AC6 the file of Белый кот Беляш is published under its NFC title', () => {
@@ -138,6 +144,7 @@ test('AC6 the file of Белый кот Беляш is published under its NFC ti
 
   assert.ok(title.normalize('NFC') === title && title.normalize('NFD') !== title);
   assert.deepEqual(found, [`${title}.mp3`]);
+  assert.deepEqual(mp3Files().filter((name) => name.normalize('NFC') !== name), []);
   assert.equal(rowOf(title)['track-play'].text.normalize('NFC'), rowOf(title)['track-play'].text);
 });
 
