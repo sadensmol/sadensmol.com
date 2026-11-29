@@ -1257,3 +1257,177 @@ blockquote {
 .skills-gates-4 {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
+
+.skills-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1.5rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.skills-nav a {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.skills-nav a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.skills-nav a[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.skills-page > h1 {
+  margin-top: 0.25rem;
+}
+
+.skills-kicker {
+  display: block;
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.skills-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.skills-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.skills-card:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.skills-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.skills-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.93rem;
+}
+
+.skills-card ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.1em;
+  font-size: 0.9rem;
+}
+
+.skills-card-main {
+  border-top: 4px solid var(--accent);
+  background: var(--bg);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.12);
+}
+
+.skills-card-main h2 {
+  font-size: 1.4rem;
+}
+
+.skills-card-more {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.skills-steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 1rem 0 1.5rem;
+  padding: 0;
+}
+
+.skills-steps li {
+  position: relative;
+  counter-increment: step;
+  padding: 0 0 0.9rem 2.6rem;
+  color: var(--text-muted);
+}
+
+.skills-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.8rem;
+  text-align: center;
+}
+
+.skills-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  top: 1.9rem;
+  bottom: 0.1rem;
+  width: 2px;
+  background: var(--border);
+}
+
+.skills-steps li > b:first-child {
+  display: block;
+  color: var(--text);
+}
+
+.skills-next,
+.skills-repo {
+  margin: 1.5rem 0 0;
+  font-weight: 600;
+}
+
+.skills-repo {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .skills-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .skills-nav a {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.85rem;
+  }
+}

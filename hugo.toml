@@ -30,6 +30,8 @@ enableRobotsTXT = true
     name = "Skills"
     url = "/skills/"
     weight = 3
+    [menus.main.params]
+      section = "skills"
   [[menus.main]]
     name = "Music"
     url = "/music/"

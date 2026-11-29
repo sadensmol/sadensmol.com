@@ -1,0 +1,20 @@
+{{ define "main" }}
+{{- $overview := .Parent -}}
+{{- $next := false -}}
+{{- $found := false -}}
+{{- range $overview.Pages.ByWeight -}}
+  {{- if and $found (not $next) }}{{ $next = . }}{{ end -}}
+  {{- if eq .RelPermalink $.RelPermalink }}{{ $found = true }}{{ end -}}
+{{- end -}}
+<article class="skills-page">
+  {{ partial "skills-nav.html" . }}
+  {{- with .Params.kicker }}<p class="skills-kicker">{{ . }}</p>{{ end }}
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+
+  {{- with $next }}
+  <p class="skills-next">Next: <a href="{{ .RelPermalink }}">{{ .Title }} &rarr;</a></p>
+  {{- end }}
+  <p class="skills-repo"><a href="{{ $overview.Params.repo }}">Explore the repository on GitHub &rarr;</a></p>
+</article>
+{{ end }}
