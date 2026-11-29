@@ -11,4 +11,10 @@ tracks:
   - id: "ded-moroz-idet"
     title: "Дед Мороз идет!"
     src: "/music/Дед Мороз идет!.mp3"
+  - id: "belyi-kot-belyash"
+    title: "Белый кот Беляш"
+    src: "/music/Белый кот Беляш.mp3"
+  - id: "sugroby-u-otryada"
+    title: "Сугробы у отряда"
+    src: "/music/Сугробы у отряда.mp3"
 ---
