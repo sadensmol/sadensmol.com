@@ -16,6 +16,8 @@ make add-post         # create a new post
 
 The Music page groups the songs into albums. The page shows one album at a time, with a tab bar above it. Each album has a Play album button that plays only the songs of this album in a loop, a Stop button and a Shuffle toggle.
 
+The player bar at the top of every page has Previous and Next buttons. Next plays the song that would follow when the current song ends. Previous goes back through the songs that played in the album, or to the song before the current one when none did. Headphone buttons, lock-screen controls and media keys skip songs in the same way, in browsers that support the Media Session API.
+
 To add a song to an album:
 
 1. Put the audio file (`.mp3` or `.m4a`) in `static/music/`, named `<title>.<extension>`.
