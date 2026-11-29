@@ -24,7 +24,7 @@ To add a song to an album:
 2. Add an entry to the `tracks` of the album in `albums` in `content/music.md`, with the `id`, the `title` and the `src` (`/music/<file name>`). The `id` is the part of the share link after `/music/?play=`: use lowercase Latin letters, digits and dashes, keep it unique over all albums, and never change it later. The album lists the songs in this order.
 3. Add the song to the song lists in the tests (`tests/music.test.mjs`, `tests/music-albums.test.mjs`), then run `npm ci && npm test`.
 
-To add an album, add an entry to `albums` in `content/music.md` with an `id` (lowercase Latin letters, digits and dashes; the tab link is `/music/#<id>`), a `title` and its `tracks`. The tab bar lists the albums in this order, and the first album shows by default.
+To add an album, add an entry to `albums` in `content/music.md` with an `id` (lowercase Latin letters, digits and dashes; the tab link is `/music/#<id>`), a `title` and its `tracks`. The tab bar lists the albums in this order. When the address names no album, the page shows the album of the song in the player, playing or paused, and scrolls to that song; with no song in the player, the first album shows.
 
 The notice below the albums (all music is made with AI tools and is free to use) is the `notice` field in `content/music.md`.
 
