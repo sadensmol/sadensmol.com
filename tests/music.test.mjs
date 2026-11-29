@@ -11,6 +11,10 @@ const BASE_URL = 'https://sadensmol.com';
 const SONGS = [
   { title: 'თბილისის მზიანი სია', sha256: '0f10dda93609296794230d16bbb804b7e0d94fbf215d016d2fe5f4ecc768d23f' },
   { title: 'Дед Мороз идет!', sha256: 'c6b176cad28f6109cec40ce11d67473eccc3e2068691928796ab58468416e998' },
+  { title: 'Дядя Вася повелитель помойки', sha256: '4251871a79f3a74de6ce8f440145eea613fa995772f0d222ed4345cc4de7a83b' },
+  { title: 'Великий папа Денис', sha256: '69426495de93284b02808c86c0e4888dc801718ff3622dc163800d21a444156b' },
+  { title: 'Белый кот Беляш', sha256: '163e12ae4def8367cb92d0a383caa2dcd5f38458320403a38762f1cdf0a4017c' },
+  { title: 'Сугробы у отряда', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
 ];
 const SONG_FILES = SONGS.map(({ title }) => `music/${title}.mp3`);
 
@@ -87,7 +91,7 @@ test('AC1 the music page is built with the title Music', () => {
   assert.match(html, /<h1[^>]*>\s*Music\s*<\/h1>/);
 });
 
-test('AC1 the music page lists exactly the two songs in order', () => {
+test('AC1 the music page lists exactly the songs in order', () => {
   assert.deepEqual(songLinks().map((link) => link.text), SONGS.map((song) => song.title));
 });
 
@@ -105,7 +109,7 @@ test('AC2 every page has the Music menu item between Skills and About', () => {
   assert.deepEqual(wrong, []);
 });
 
-test('AC3 the site publishes exactly the two song files', () => {
+test('AC3 the site publishes exactly the song files', () => {
   const mp3 = publishedFiles().filter((name) => /\.mp3$/i.test(name));
 
   assert.deepEqual(mp3.sort(), [...SONG_FILES].sort());
@@ -130,8 +134,15 @@ test('AC4 each song title links to its own published file', () => {
 test('AC4 no song title or file name contains "(1)"', () => {
   const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => /\.mp3$/i.test(name))];
 
-  assert.equal(names.length, 4);
+  assert.equal(names.length, SONGS.length * 2);
   assert.deepEqual(names.filter((name) => name.includes('(1)')), []);
+});
+
+test('every song title and file name is in Unicode NFC form', () => {
+  const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => /\.mp3$/i.test(name))];
+
+  assert.equal(names.length, SONGS.length * 2);
+  assert.deepEqual(names.filter((name) => name.normalize('NFC') !== name), []);
 });
 
 test('AC5 every page has one hidden idle player bar', () => {
