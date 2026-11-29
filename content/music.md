@@ -4,6 +4,7 @@ type: "music"
 description: "Songs by sadensmol that play right on the site, also while you read the blog."
 author: "Denis Sazonov"
 image: "/images/profile.jpg"
+notice: 'All music on this page is made with AI tools. You may use, copy, share, distribute and list it freely, for any purpose, with no permission and no payment. It is provided "as is", with no warranty of any kind.'
 albums:
   - id: "programming-metal"
     title: "Programming Metal"

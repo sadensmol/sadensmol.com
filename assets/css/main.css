@@ -1158,6 +1158,12 @@ blockquote {
   color: var(--text-muted);
 }
 
+.music-notice {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 /* --- Print Styles --- */
 @media print {
   header, footer, .player, .track-toggle, .download-cv-btn {
