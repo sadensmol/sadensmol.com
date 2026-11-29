@@ -24,5 +24,8 @@
     </section>
     {{- end }}
   </section>
+  {{- with .Params.notice }}
+  <p class="music-notice">{{ . }}</p>
+  {{- end }}
 </article>
 {{ end }}

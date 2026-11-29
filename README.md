@@ -26,6 +26,8 @@ To add a song to an album:
 
 To add an album, add an entry to `albums` in `content/music.md` with an `id` (lowercase Latin letters, digits and dashes; the tab link is `/music/#<id>`), a `title` and its `tracks`. The tab bar lists the albums in this order, and the first album shows by default.
 
+The notice below the albums (all music is made with AI tools and is free to use) is the `notice` field in `content/music.md`.
+
 ## Email subscriptions
 
 Readers subscribe through a form at the end of each post and at the top of the Blog page. Subscribers are stored in [Buttondown](https://buttondown.com).
