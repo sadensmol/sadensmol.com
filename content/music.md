@@ -23,6 +23,15 @@ albums:
       - id: "codex-fight"
         title: "Codex Fight"
         src: "/music/Codex Fight.m4a"
+  - id: "programming-dark"
+    title: "Programming Dark"
+    tracks:
+      - id: "death-of-opus-5-0"
+        title: "Death of Opus 5.0"
+        src: "/music/Death of Opus 5.0.m4a"
+      - id: "dark-luna-6-2"
+        title: "Dark Luna 6.2"
+        src: "/music/Dark Luna 6.2.m4a"
   - id: "singles"
     title: "Singles"
     tracks:

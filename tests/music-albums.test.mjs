@@ -25,6 +25,7 @@ const SINGLES = [
 ];
 const ALBUMS = [
   { id: 'programming-metal', title: 'Programming Metal' },
+  { id: 'programming-dark', title: 'Programming Dark' },
   { id: 'singles', title: 'Singles' },
 ];
 
