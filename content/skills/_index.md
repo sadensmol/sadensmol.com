@@ -7,6 +7,11 @@ image: "/images/profile.jpg"
 repo: "https://github.com/sadensmol/skills"
 outputs:
   - html
+cascade:
+  - target:
+      kind: page
+    build:
+      list: local
 keywords:
   - Claude Code skills
   - Claude Code workflow
