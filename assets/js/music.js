@@ -131,6 +131,9 @@
       sections.find(function (section) {
         return id !== null && holdsSong(section, id);
       }) ||
+      sections.find(function (section) {
+        return Array.from(section.querySelectorAll(".track-play")).some(isCurrent);
+      }) ||
       sections[0];
 
     sections.forEach(function (section) {
@@ -189,14 +192,20 @@
     var album = showAlbum();
     // The page scrolled to the album while the albums above it still showed; a saved scroll wins.
     var savedScroll = history.state && Number.isFinite(history.state.scroll);
-    if (album && album.getAttribute("id") === window.location.hash.slice(1) && !savedScroll) album.scrollIntoView();
+    var byHash = album !== null && album.getAttribute("id") === window.location.hash.slice(1);
+    if (byHash && !savedScroll) album.scrollIntoView();
 
     var id = sharedId();
-    if (!id) return;
-
     var shared = rows.find(function (row) {
-      return row.getAttribute("data-track-id") === id;
+      return id !== null && row.getAttribute("data-track-id") === id;
     });
+
+    if (album !== null && !byHash && !shared && !savedScroll) {
+      var currentRow = Array.from(album.querySelectorAll(".track")).find(function (row) {
+        return isCurrent(row.querySelector(".track-play"));
+      });
+      if (currentRow) currentRow.scrollIntoView({ block: "nearest" });
+    }
     if (!shared) return;
 
     sharedPage = currentPage();
