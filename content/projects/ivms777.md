@@ -26,7 +26,7 @@ features:
     title: "Keep it forever"
     text: "Download the film as MP4 or WebM, straight from the browser. No ffmpeg, no server render."
 image: "/images/projects/ivms777.jpg"
-tags:
+stack:
   - Python
   - Local AI
   - llama.cpp · Gemma 4

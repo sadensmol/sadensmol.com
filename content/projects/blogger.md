@@ -25,7 +25,7 @@ features:
   - icon: "🔒"
     title: "Your box, your subscriptions"
     text: "One Go binary in Docker on a Jetson. Runs the official Claude Code CLI, falls back to Codex, then to a local model."
-tags:
+stack:
   - Go
   - Slack bot
   - LLM agents

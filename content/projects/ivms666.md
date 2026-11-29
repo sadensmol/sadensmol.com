@@ -26,7 +26,7 @@ features:
     title: "Paste and go"
     text: "Paste any rtsp:// URL and the camera is set up. Your setup is saved for the next launch."
 image: "/images/projects/ivms666.jpg"
-tags:
+stack:
   - Python
   - Zero-dependency
   - RTSP / ISAPI
