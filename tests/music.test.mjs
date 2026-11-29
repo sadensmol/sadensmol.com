@@ -17,7 +17,7 @@ const SONGS = [
   { title: 'Сугробы у отряда', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
 ];
 const SONG_FILES = SONGS.map(({ title }) => `music/${title}.mp3`);
-const ALBUM_SONGS = ['Sustained Focus', 'Planning with CC', 'VS Code', 'Claude Code', 'Codex Fight'];
+const ALBUM_SONGS = ['Sustained Focus', 'Planning with CC', 'VS Code', 'Claude Code', 'Codex Fight', 'Death of Opus 5.0', 'Dark Luna 6.2'];
 const PAGE_SONGS = [...ALBUM_SONGS.map((title) => ({ title, file: `${title}.m4a` })), ...SONGS.map(({ title }) => ({ title, file: `${title}.mp3` }))];
 const SONG_FILE = /\.(mp3|m4a)$/i;
 
