@@ -11,6 +11,8 @@ const BASE_URL = 'https://sadensmol.com';
 const SONGS = [
   { title: 'თბილისის მზიანი სია', sha256: '0f10dda93609296794230d16bbb804b7e0d94fbf215d016d2fe5f4ecc768d23f' },
   { title: 'Дед Мороз идет!', sha256: 'c6b176cad28f6109cec40ce11d67473eccc3e2068691928796ab58468416e998' },
+  { title: 'Белый кот Беляш', sha256: '163e12ae4def8367cb92d0a383caa2dcd5f38458320403a38762f1cdf0a4017c' },
+  { title: 'Сугробы у отряда', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
 ];
 const SONG_FILES = SONGS.map(({ title }) => `music/${title}.mp3`);
 
@@ -130,7 +132,7 @@ test('AC4 each song title links to its own published file', () => {
 test('AC4 no song title or file name contains "(1)"', () => {
   const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => /\.mp3$/i.test(name))];
 
-  assert.equal(names.length, 4);
+  assert.equal(names.length, 8);
   assert.deepEqual(names.filter((name) => name.includes('(1)')), []);
 });
 
