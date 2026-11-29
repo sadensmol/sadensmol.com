@@ -120,7 +120,7 @@
 
   function showAlbum() {
     var sections = Array.from(document.querySelectorAll("section.album"));
-    if (sections.length === 0) return;
+    if (sections.length === 0) return null;
 
     var hash = window.location.hash.slice(1);
     var id = sharedId();
@@ -140,6 +140,7 @@
       if (entry.getAttribute("href") === `#${shown.getAttribute("id")}`) entry.setAttribute("aria-current", "true");
       else entry.removeAttribute("aria-current");
     });
+    return shown;
   }
 
   function bindToggle(row) {
@@ -185,7 +186,10 @@
     });
 
     drawRows();
-    showAlbum();
+    var album = showAlbum();
+    // The page scrolled to the album while the albums above it still showed; a saved scroll wins.
+    var savedScroll = history.state && Number.isFinite(history.state.scroll);
+    if (album && album.getAttribute("id") === window.location.hash.slice(1) && !savedScroll) album.scrollIntoView();
 
     var id = sharedId();
     if (!id) return;
