@@ -1,0 +1,25 @@
+{{ define "main" }}
+<article class="skills-page">
+  {{ partial "skills-nav.html" . }}
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+
+  <div class="skills-cards">
+    {{- range .Pages.ByWeight }}
+    <a class="skills-card{{ if .Params.featured }} skills-card-main{{ end }}" href="{{ .RelPermalink }}">
+      {{- with .Params.kicker }}<span class="skills-kicker">{{ . }}</span>{{ end }}
+      <h2>{{ .Title }}</h2>
+      <p>{{ .Params.pitch }}</p>
+      {{- with .Params.highlights }}
+      <ul>
+        {{- range . }}<li>{{ . }}</li>{{ end }}
+      </ul>
+      {{- end }}
+      <span class="skills-card-more">Read more &rarr;</span>
+    </a>
+    {{- end }}
+  </div>
+
+  <p class="skills-repo"><a href="{{ .Params.repo }}">View the skills on GitHub &rarr;</a></p>
+</article>
+{{ end }}

@@ -1,0 +1,7 @@
+{{- $overview := site.GetPage "/skills" -}}
+<nav class="skills-nav" aria-label="Skills sections">
+  <a href="{{ $overview.RelPermalink }}"{{ if eq $.RelPermalink $overview.RelPermalink }} aria-current="page"{{ end }}>{{ $overview.LinkTitle }}</a>
+  {{- range $overview.Pages.ByWeight }}
+  <a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+  {{- end }}
+</nav>

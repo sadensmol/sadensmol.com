@@ -10,7 +10,7 @@
         {{ partial "subscribe.html" (dict "icon" true) }}
       </li>
       {{- else }}
-      <li><a href="{{ .URL }}"{{ if $.IsMenuCurrent "main" . }} class="active"{{ end }}>{{ .Name }}</a></li>
+      <li><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) (and .Params.section (eq $.Section .Params.section)) }} class="active"{{ end }}>{{ .Name }}</a></li>
       {{- end }}
       {{- end }}
       <li>
