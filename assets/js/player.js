@@ -6,12 +6,16 @@
 
   var titleEl = player.querySelector(".player-title");
   var audio = player.querySelector("audio");
+  var prevButton = player.querySelector(".player-prev");
+  var nextButton = player.querySelector(".player-next");
   var bound = new WeakSet();
   var tracks = [];
   var albums = [];
   // Kept when the visitor leaves the album's page, so the next song still starts.
   var queue = null;
   var round = [];
+  // The songs of the queue that played before the current one, the newest last.
+  var played = [];
   var shuffled = new Set();
 
   function readState() {
@@ -46,11 +50,18 @@
     });
   }
 
+  function canSkip() {
+    return audio.hasAttribute("src") && queue !== null && queue.songs.length > 0;
+  }
+
   function markCurrent(src) {
     tracks.forEach(function (link) {
       link.ariaCurrent = link.getAttribute("href") === src ? "true" : null;
     });
     drawAlbums(src);
+    [prevButton, nextButton].forEach(function (button) {
+      if (button) button.disabled = !canSkip();
+    });
   }
 
   function isQueue(album) {
@@ -70,6 +81,7 @@
 
     queue = album;
     round = [src];
+    played = [];
   }
 
   function load(state) {
@@ -138,6 +150,7 @@
   function playIn(album, song) {
     queue = album;
     round = [song.src];
+    played = [];
     play(song);
   }
 
@@ -181,6 +194,38 @@
     var next = randomOf(left);
     round.push(next.src);
     return next;
+  }
+
+  function playNext() {
+    if (!canSkip()) return;
+
+    var next = nextSong();
+    played.push(audio.getAttribute("src"));
+    play(next);
+  }
+
+  function playPrevious() {
+    if (!canSkip()) return;
+
+    var src = played.pop();
+    var songs = queue.songs;
+    var previous = songs.find(function (song) {
+      return song.src === src;
+    });
+    if (!previous) {
+      var current = songs.findIndex(function (song) {
+        return song.src === audio.getAttribute("src");
+      });
+      previous = songs[(current - 1 + songs.length) % songs.length];
+    }
+    play(previous);
+  }
+
+  function bindSkip(button, action) {
+    if (!button) return;
+
+    button.addEventListener("click", action);
+    button.hidden = false;
   }
 
   function bindAlbum(section) {
@@ -235,13 +280,15 @@
     });
   }
 
-  audio.onended = function () {
-    if (queue === null || queue.songs.length === 0) return;
-
-    play(nextSong());
-  };
+  audio.onended = playNext;
 
   player.querySelector(".player-close").addEventListener("click", close);
+  bindSkip(prevButton, playPrevious);
+  bindSkip(nextButton, playNext);
+  if (navigator.mediaSession) {
+    navigator.mediaSession.setActionHandler("nexttrack", playNext);
+    navigator.mediaSession.setActionHandler("previoustrack", playPrevious);
+  }
 
   window.addEventListener("pagehide", function () {
     if (!audio.hasAttribute("src")) return;
