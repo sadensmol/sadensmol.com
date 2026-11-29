@@ -66,11 +66,13 @@ test('E-a the Music page has no panel, idle text or label', () => {
 });
 
 test('D-b the playlist has a header and numbers its rows', () => {
-  const order = [/<main>/, /class="?playlist["\s>]/, /class="?playlist-header"?>Playlist</, /class="?track-list["\s>]/].map((part) => music.search(part));
+  const order = [/<main>/, /class="?playlist["\s>]/, /class="?album-title"?>[^<]+</, /class="?track-list["\s>]/].map((part) => music.search(part));
+  const lists = [...music.matchAll(/class="?album-title"?>[^<]+<[\s\S]*?<\/ol>/g)].map(([list]) => [...list.matchAll(/class="?track-number"?>([^<]*)</g)].map(([, number]) => number));
 
   assert.ok(order[0] > 0);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
-  assert.deepEqual(rows().map((row) => row['track-number'].text), rows().map((_, index) => `Track ${index + 1}`));
+  assert.equal(lists.flat().length, rows().length);
+  assert.deepEqual(lists, lists.map((list) => list.map((_, index) => `Track ${index + 1}`)));
 });
 
 test('G-b each row starts with a hidden toggle button, then the title link', () => {
@@ -114,8 +116,13 @@ test('D-h2 the released share links still name their songs', () => {
   for (const [href, title] of Object.entries(RELEASED_LINKS)) assert.equal(titles[href], title);
 });
 
+function singlesRows() {
+  const all = rows();
+  return all.slice(all.findIndex((row) => row.id === SONG_IDS[0]));
+}
+
 test('TECH-45 the rows are numbered Track 1 to Track 4', () => {
-  assert.deepEqual(rows().slice(0, 4).map((row) => row['track-number'].text), ['Track 1', 'Track 2', 'Track 3', 'Track 4']);
+  assert.deepEqual(singlesRows().slice(0, 4).map((row) => row['track-number'].text), ['Track 1', 'Track 2', 'Track 3', 'Track 4']);
 });
 
 test('TECH-45 the play and download links of each new song point to its own file', () => {
@@ -127,7 +134,7 @@ test('TECH-45 the play and download links of each new song point to its own file
 });
 
 test('TECH-45 the rows carry the share ids in order', () => {
-  assert.deepEqual(rows().slice(0, SONG_IDS.length).map((row) => row.id), SONG_IDS);
+  assert.deepEqual(singlesRows().slice(0, SONG_IDS.length).map((row) => row.id), SONG_IDS);
 });
 
 test('TECH-45 the share link of each new song names its id', () => {

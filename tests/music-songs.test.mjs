@@ -83,7 +83,7 @@ function looseName(name) {
 }
 
 test('AC1 the music page lists the four songs in order', () => {
-  assert.deepEqual(rows().slice(0, SONGS.length).map((row) => row['track-play']?.text), SONGS.map((song) => song.title));
+  assert.deepEqual(rows().slice(-SONGS.length).map((row) => row['track-play']?.text), SONGS.map((song) => song.title));
 });
 
 test('AC1 the new rows show Track 3 and Track 4', () => {
@@ -94,7 +94,7 @@ test('AC2 the site publishes exactly the four song files', () => {
   const files = mp3Files();
 
   assert.deepEqual(SONGS.map(({ title }) => `${title}.mp3`).filter((name) => !files.includes(name)), []);
-  assert.deepEqual(files.map((name) => `/music/${name}`).sort(), rows().map((row) => pathOf(row['track-play'].href)).sort());
+  assert.deepEqual(files.map((name) => `/music/${name}`).sort(), rows().map((row) => pathOf(row['track-play'].href)).filter((path) => /\.mp3$/i.test(path)).sort());
 });
 
 for (const { title, sha256 } of NEW_SONGS) {
@@ -126,7 +126,7 @@ test('AC4 the new songs have their share links', () => {
 test('AC4 the four song ids are unique and in the documented form', () => {
   const ids = rows().map((row) => row.id);
 
-  assert.deepEqual(ids.slice(0, SONGS.length), SONGS.map((song) => song.id));
+  assert.deepEqual(ids.slice(-SONGS.length), SONGS.map((song) => song.id));
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids.filter((id) => !/^[a-z0-9-]+$/.test(id ?? '')), []);
 });

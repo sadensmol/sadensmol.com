@@ -65,6 +65,14 @@ class FakeElement {
     return this.children[selector] ?? null;
   }
 
+  querySelectorAll() {
+    return [];
+  }
+
+  closest() {
+    return null;
+  }
+
   addEventListener(type, listener, { signal, ...options } = {}) {
     const entry = { type, listener, options };
     this.listeners.push(entry);
