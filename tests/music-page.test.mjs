@@ -12,6 +12,10 @@ const RELEASED_LINKS = {
   '/music/?play=tbilisis-mziani-sia': 'თბილისის მზიანი სია',
   '/music/?play=ded-moroz-idet': 'Дед Мороз идет!',
 };
+const NEW_SONGS = [
+  { id: 'pepa-luchshiy-kot-v-mire', title: 'Пепа — лучший кот в мире', file: '/music/Пепа — лучший кот в мире.m4a' },
+  { id: 'pepa-ryzhiy-kot', title: 'Пепа, рыжий кот', file: '/music/Пепа, рыжий кот.m4a' },
+];
 
 let work;
 let site;
@@ -107,6 +111,29 @@ test('D-h2 the released share links still name their songs', () => {
   const titles = Object.fromEntries(rows().map((row) => [row['track-share'].href, row['track-play'].text]));
 
   for (const [href, title] of Object.entries(RELEASED_LINKS)) assert.equal(titles[href], title);
+});
+
+test('TECH-47 the playlist numbers four rows from Track 1 to Track 4', () => {
+  assert.deepEqual(rows().map((row) => row['track-number'].text), ['Track 1', 'Track 2', 'Track 3', 'Track 4']);
+});
+
+test('TECH-47 the rows carry the share ids of the four songs in order', () => {
+  assert.deepEqual(rows().map((row) => row.id), ['tbilisis-mziani-sia', 'ded-moroz-idet', ...NEW_SONGS.map((song) => song.id)]);
+});
+
+test('TECH-47 the share links of the new songs name their songs', () => {
+  const titles = Object.fromEntries(rows().map((row) => [row['track-share'].href, row['track-play'].text]));
+
+  assert.deepEqual(NEW_SONGS.map((song) => titles[`/music/?play=${song.id}`]), NEW_SONGS.map((song) => song.title));
+});
+
+test('TECH-47 the download link of each new song saves its own file', () => {
+  const titles = NEW_SONGS.map((song) => song.title);
+  const found = rows()
+    .filter((row) => titles.includes(row['track-play'].text))
+    .map((row) => [row['track-play'].text, decodeURIComponent(new URL(row['track-download'].href, 'https://sadensmol.com').pathname)]);
+
+  assert.deepEqual(found, NEW_SONGS.map((song) => [song.title, song.file]));
 });
 
 test('E-f every page loads the six scripts in order with matching integrity hashes', () => {
