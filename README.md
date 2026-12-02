@@ -14,13 +14,19 @@ make add-post         # create a new post
 
 ## Music
 
-To add a song to the Music page:
+The Music page groups the songs into albums. The page shows one album at a time, with a tab bar above it. Each album has a Play album button that plays only the songs of this album in a loop, a Stop button and a Shuffle toggle.
 
-1. Put the mp3 or m4a file in `static/music/`.
-2. Add an entry to `tracks` in `content/music.md`, with the `id`, the `title` and the `src` (`/music/<file name>`, with its `.mp3` or `.m4a` extension). The `id` is the part of the share link after `/music/?play=`: use lowercase Latin letters, digits and dashes, keep it unique, and never change it later. The page lists the songs in this order.
-3. Update `tests/music.test.mjs`, then run `npm ci && npm test`:
-   - Add the song to `SONGS`, in the same order as `tracks`. Set the `title` and the `sha256` of the file (`sha256sum "static/music/<file name>"`), and the `file` (`<title>.mp3` or `<title>.m4a`).
-   - In the `AC4 no song title or file name contains "(1)"` test, set the expected count to two times the number of songs.
+The player bar at the top of every page has Previous and Next buttons. Next plays the song that would follow when the current song ends. Previous goes back through the songs that played in the album, or to the song before the current one when none did. Headphone buttons, lock-screen controls and media keys skip songs in the same way, in browsers that support the Media Session API.
+
+To add a song to an album:
+
+1. Put the audio file (`.mp3` or `.m4a`) in `static/music/`, named `<title>.<extension>`.
+2. Add an entry to the `tracks` of the album in `albums` in `content/music.md`, with the `id`, the `title` and the `src` (`/music/<file name>`). The `id` is the part of the share link after `/music/?play=`: use lowercase Latin letters, digits and dashes, keep it unique over all albums, and never change it later. The album lists the songs in this order.
+3. Add the song to the song lists in the tests (`tests/music.test.mjs`, `tests/music-albums.test.mjs`), then run `npm ci && npm test`.
+
+To add an album, add an entry to `albums` in `content/music.md` with an `id` (lowercase Latin letters, digits and dashes; the tab link is `/music/#<id>`), a `title` and its `tracks`. The tab bar lists the albums in this order. When the address names no album, the page shows the album of the song in the player, playing or paused, and scrolls to that song; with no song in the player, the first album shows.
+
+The notice below the albums (all music is made with AI tools and is free to use) is the `notice` field in `content/music.md`.
 
 ## Email subscriptions
 

@@ -13,9 +13,15 @@ const RELEASED_LINKS = {
   '/music/?play=ded-moroz-idet': 'Дед Мороз идет!',
 };
 const NEW_SONGS = [
+  { id: 'dyadya-vasya-povelitel-pomoyki', title: 'Дядя Вася повелитель помойки' },
+  { id: 'velikiy-papa-denis', title: 'Великий папа Денис' },
+];
+const SONG_IDS = ['tbilisis-mziani-sia', 'ded-moroz-idet', ...NEW_SONGS.map(({ id }) => id)];
+const PEPA_SONGS = [
   { id: 'pepa-luchshiy-kot-v-mire', title: 'Пепа — лучший кот в мире', file: '/music/Пепа — лучший кот в мире.m4a' },
   { id: 'pepa-ryzhiy-kot', title: 'Пепа, рыжий кот', file: '/music/Пепа, рыжий кот.m4a' },
 ];
+const SINGLES_IDS = [...SONG_IDS, 'belyi-kot-belyash', 'sugroby-u-otryada', ...PEPA_SONGS.map(({ id }) => id)];
 
 let work;
 let site;
@@ -65,11 +71,13 @@ test('E-a the Music page has no panel, idle text or label', () => {
 });
 
 test('D-b the playlist has a header and numbers its rows', () => {
-  const order = [/<main>/, /class="?playlist["\s>]/, /class="?playlist-header"?>Playlist</, /class="?track-list["\s>]/].map((part) => music.search(part));
+  const order = [/<main>/, /class="?playlist["\s>]/, /class="?album-title"?>[^<]+</, /class="?track-list["\s>]/].map((part) => music.search(part));
+  const lists = [...music.matchAll(/class="?album-title"?>[^<]+<[\s\S]*?<\/ol>/g)].map(([list]) => [...list.matchAll(/class="?track-number"?>([^<]*)</g)].map(([, number]) => number));
 
   assert.ok(order[0] > 0);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
-  assert.deepEqual(rows().map((row) => row['track-number'].text), rows().map((_, index) => `Track ${index + 1}`));
+  assert.equal(lists.flat().length, rows().length);
+  assert.deepEqual(lists, lists.map((list) => list.map((_, index) => `Track ${index + 1}`)));
 });
 
 test('G-b each row starts with a hidden toggle button, then the title link', () => {
@@ -113,27 +121,67 @@ test('D-h2 the released share links still name their songs', () => {
   for (const [href, title] of Object.entries(RELEASED_LINKS)) assert.equal(titles[href], title);
 });
 
-test('TECH-47 the playlist numbers four rows from Track 1 to Track 4', () => {
-  assert.deepEqual(rows().map((row) => row['track-number'].text), ['Track 1', 'Track 2', 'Track 3', 'Track 4']);
+function singlesRows() {
+  const all = rows();
+  return all.slice(all.findIndex((row) => row.id === SONG_IDS[0]));
+}
+
+test('TECH-45 the rows are numbered Track 1 to Track 4', () => {
+  assert.deepEqual(singlesRows().slice(0, 4).map((row) => row['track-number'].text), ['Track 1', 'Track 2', 'Track 3', 'Track 4']);
 });
 
-test('TECH-47 the rows carry the share ids of the four songs in order', () => {
-  assert.deepEqual(rows().map((row) => row.id), ['tbilisis-mziani-sia', 'ded-moroz-idet', ...NEW_SONGS.map((song) => song.id)]);
+test('TECH-45 the play and download links of each new song point to its own file', () => {
+  const found = rows()
+    .filter((row) => NEW_SONGS.some(({ id }) => id === row.id))
+    .map((row) => [row.id, decodeURIComponent(row['track-play'].href), decodeURIComponent(row['track-download'].href), 'download' in row['track-download']]);
+
+  assert.deepEqual(found, NEW_SONGS.map(({ id, title }) => [id, `/music/${title}.mp3`, `/music/${title}.mp3`, true]));
+});
+
+test('TECH-45 the rows carry the share ids in order', () => {
+  assert.deepEqual(singlesRows().slice(0, SONG_IDS.length).map((row) => row.id), SONG_IDS);
+});
+
+test('TECH-45 the share link of each new song names its id', () => {
+  const found = rows()
+    .filter((row) => NEW_SONGS.some(({ id }) => id === row.id))
+    .map((row) => [row.id, row['track-share'].href]);
+
+  assert.deepEqual(found, NEW_SONGS.map(({ id }) => [id, `/music/?play=${id}`]));
+});
+
+test('TECH-45 the share links name the four songs', () => {
+  const titles = Object.fromEntries(rows().map((row) => [row['track-share'].href, row['track-play'].text]));
+
+  const expected = {
+    ...RELEASED_LINKS,
+    ...Object.fromEntries(NEW_SONGS.map(({ id, title }) => [`/music/?play=${id}`, title])),
+  };
+
+  assert.deepEqual(Object.fromEntries(Object.keys(expected).map((href) => [href, titles[href]])), expected);
+});
+
+test('TECH-47 the Singles rows run from Track 1 to Track 8', () => {
+  assert.deepEqual(singlesRows().map((row) => row['track-number'].text), SINGLES_IDS.map((_, index) => `Track ${index + 1}`));
+});
+
+test('TECH-47 the Singles rows carry the share ids of the eight songs in order', () => {
+  assert.deepEqual(singlesRows().map((row) => row.id), SINGLES_IDS);
 });
 
 test('TECH-47 the share links of the new songs name their songs', () => {
   const titles = Object.fromEntries(rows().map((row) => [row['track-share'].href, row['track-play'].text]));
 
-  assert.deepEqual(NEW_SONGS.map((song) => titles[`/music/?play=${song.id}`]), NEW_SONGS.map((song) => song.title));
+  assert.deepEqual(PEPA_SONGS.map((song) => titles[`/music/?play=${song.id}`]), PEPA_SONGS.map((song) => song.title));
 });
 
 test('TECH-47 the download link of each new song saves its own file', () => {
-  const titles = NEW_SONGS.map((song) => song.title);
+  const titles = PEPA_SONGS.map((song) => song.title);
   const found = rows()
     .filter((row) => titles.includes(row['track-play'].text))
     .map((row) => [row['track-play'].text, decodeURIComponent(new URL(row['track-download'].href, 'https://sadensmol.com').pathname)]);
 
-  assert.deepEqual(found, NEW_SONGS.map((song) => [song.title, song.file]));
+  assert.deepEqual(found, PEPA_SONGS.map((song) => [song.title, song.file]));
 });
 
 test('E-f every page loads the six scripts in order with matching integrity hashes', () => {

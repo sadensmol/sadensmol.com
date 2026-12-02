@@ -93,6 +93,14 @@ class FakeElement extends FakeTarget {
     return this.children[selector] ?? null;
   }
 
+  querySelectorAll() {
+    return [];
+  }
+
+  closest() {
+    return null;
+  }
+
   get hidden() {
     return this.hasAttribute('hidden');
   }

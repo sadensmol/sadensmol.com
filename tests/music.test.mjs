@@ -11,11 +11,16 @@ const BASE_URL = 'https://sadensmol.com';
 const SONGS = [
   { title: 'თბილისის მზიანი სია', file: 'თბილისის მზიანი სია.mp3', sha256: '0f10dda93609296794230d16bbb804b7e0d94fbf215d016d2fe5f4ecc768d23f' },
   { title: 'Дед Мороз идет!', file: 'Дед Мороз идет!.mp3', sha256: 'c6b176cad28f6109cec40ce11d67473eccc3e2068691928796ab58468416e998' },
+  { title: 'Дядя Вася повелитель помойки', file: 'Дядя Вася повелитель помойки.mp3', sha256: '4251871a79f3a74de6ce8f440145eea613fa995772f0d222ed4345cc4de7a83b' },
+  { title: 'Великий папа Денис', file: 'Великий папа Денис.mp3', sha256: '69426495de93284b02808c86c0e4888dc801718ff3622dc163800d21a444156b' },
+  { title: 'Белый кот Беляш', file: 'Белый кот Беляш.mp3', sha256: '163e12ae4def8367cb92d0a383caa2dcd5f38458320403a38762f1cdf0a4017c' },
+  { title: 'Сугробы у отряда', file: 'Сугробы у отряда.mp3', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
   { title: 'Пепа — лучший кот в мире', file: 'Пепа — лучший кот в мире.m4a', sha256: '44534d6afac4940b622ee190fecbf3d855bc34a026eacea6160261ca2846687f' },
   { title: 'Пепа, рыжий кот', file: 'Пепа, рыжий кот.m4a', sha256: '18d3b40c45fe942d459b19fa49c5dbdb93e0ba0beff83981cb0e99f92773bd38' },
 ];
-const SONG_FILES = SONGS.map(({ file }) => `music/${file}`);
-const AUDIO = /\.(mp3|m4a)$/i;
+const ALBUM_SONGS = ['Sustained Focus', 'Planning with CC', 'VS Code', 'Claude Code', 'Codex Fight', 'Death of Opus 5.0', 'Dark Luna 6.2'];
+const PAGE_SONGS = [...ALBUM_SONGS.map((title) => ({ title, file: `${title}.m4a` })), ...SONGS.map(({ title, file }) => ({ title, file }))];
+const SONG_FILE = /\.(mp3|m4a)$/i;
 
 let work;
 let site;
@@ -90,8 +95,8 @@ test('AC1 the music page is built with the title Music', () => {
   assert.match(html, /<h1[^>]*>\s*Music\s*<\/h1>/);
 });
 
-test('AC1 the music page lists exactly the four songs in order', () => {
-  assert.deepEqual(songLinks().map((link) => link.text), SONGS.map((song) => song.title));
+test('AC1 the music page lists exactly the songs in order', () => {
+  assert.deepEqual(songLinks().map((link) => link.text), PAGE_SONGS.map((song) => song.title));
 });
 
 test('AC2 every page has the Music menu item between Skills and About', () => {
@@ -108,10 +113,10 @@ test('AC2 every page has the Music menu item between Skills and About', () => {
   assert.deepEqual(wrong, []);
 });
 
-test('AC3 the site publishes exactly the four song files', () => {
-  const audio = publishedFiles().filter((name) => AUDIO.test(name));
+test('AC3 the site publishes exactly the song files', () => {
+  const audio = publishedFiles().filter((name) => SONG_FILE.test(name));
 
-  assert.deepEqual(audio.sort(), [...SONG_FILES].sort());
+  assert.deepEqual(audio.sort(), PAGE_SONGS.map(({ file }) => `music/${file}`).sort());
 });
 
 for (const { title, file, sha256 } of SONGS) {
@@ -126,15 +131,22 @@ for (const { title, file, sha256 } of SONGS) {
 test('AC4 each song title links to its own published file', () => {
   const found = songLinks();
 
-  assert.deepEqual(found.map((link) => [link.text, pathOf(link.href)]), SONGS.map(({ title, file }) => [title, `/music/${file}`]));
+  assert.deepEqual(found.map((link) => [link.text, pathOf(link.href)]), PAGE_SONGS.map(({ title, file }) => [title, `/music/${file}`]));
   assert.deepEqual(found.filter((link) => !existsSync(join(site, pathOf(link.href)))), []);
 });
 
 test('AC4 no song title or file name contains "(1)"', () => {
-  const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => AUDIO.test(name))];
+  const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => SONG_FILE.test(name))];
 
-  assert.equal(names.length, SONGS.length * 2);
+  assert.equal(names.length, PAGE_SONGS.length * 2);
   assert.deepEqual(names.filter((name) => name.includes('(1)')), []);
+});
+
+test('every song title and file name is in Unicode NFC form', () => {
+  const names = [...songLinks().map((link) => link.text), ...publishedFiles().filter((name) => SONG_FILE.test(name))];
+
+  assert.equal(names.length, PAGE_SONGS.length * 2);
+  assert.deepEqual(names.filter((name) => name.normalize('NFC') !== name), []);
 });
 
 test('AC5 every page has one hidden idle player bar', () => {

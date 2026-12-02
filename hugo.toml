@@ -26,6 +26,8 @@ enableRobotsTXT = true
     name = "Projects"
     url = "/projects/"
     weight = 2
+    [menus.main.params]
+      section = "projects"
   [[menus.main]]
     name = "Skills"
     url = "/skills/"

@@ -1,6 +1,6 @@
 (function () {
   var COPIED_MS = 2000;
-  var OWN_HANDLER = "#player, .track-toggle, .track-play, .track-share, .track-download, a[href]";
+  var OWN_HANDLER = "#player, .track-toggle, .track-play, .track-share, .track-download, .album-play, .album-stop, .album-shuffle, a[href]";
   var IGNORED_KEYS = [
     "Escape",
     "Tab",
@@ -108,6 +108,44 @@
     });
   }
 
+  function sharedId() {
+    return new URLSearchParams(window.location.search).get("play");
+  }
+
+  function holdsSong(section, id) {
+    return Array.from(section.querySelectorAll(".track")).some(function (row) {
+      return row.getAttribute("data-track-id") === id;
+    });
+  }
+
+  function showAlbum() {
+    var sections = Array.from(document.querySelectorAll("section.album"));
+    if (sections.length === 0) return null;
+
+    var hash = window.location.hash.slice(1);
+    var id = sharedId();
+    var shown =
+      sections.find(function (section) {
+        return section.getAttribute("id") === hash;
+      }) ||
+      sections.find(function (section) {
+        return id !== null && holdsSong(section, id);
+      }) ||
+      sections.find(function (section) {
+        return Array.from(section.querySelectorAll(".track-play")).some(isCurrent);
+      }) ||
+      sections[0];
+
+    sections.forEach(function (section) {
+      section.hidden = section !== shown;
+    });
+    document.querySelectorAll(".album-nav a").forEach(function (entry) {
+      if (entry.getAttribute("href") === `#${shown.getAttribute("id")}`) entry.setAttribute("aria-current", "true");
+      else entry.removeAttribute("aria-current");
+    });
+    return shown;
+  }
+
   function bindToggle(row) {
     var toggle = row.querySelector(".track-toggle");
     if (!toggle) return;
@@ -151,13 +189,23 @@
     });
 
     drawRows();
+    var album = showAlbum();
+    // The page scrolled to the album while the albums above it still showed; a saved scroll wins.
+    var savedScroll = history.state && Number.isFinite(history.state.scroll);
+    var byHash = album !== null && album.getAttribute("id") === window.location.hash.slice(1);
+    if (byHash && !savedScroll) album.scrollIntoView();
 
-    var id = new URLSearchParams(window.location.search).get("play");
-    if (!id) return;
-
+    var id = sharedId();
     var shared = rows.find(function (row) {
-      return row.getAttribute("data-track-id") === id;
+      return id !== null && row.getAttribute("data-track-id") === id;
     });
+
+    if (album !== null && !byHash && !shared && !savedScroll) {
+      var currentRow = Array.from(album.querySelectorAll(".track")).find(function (row) {
+        return isCurrent(row.querySelector(".track-play"));
+      });
+      if (currentRow) currentRow.scrollIntoView({ block: "nearest" });
+    }
     if (!shared) return;
 
     sharedPage = currentPage();
@@ -176,6 +224,7 @@
   window.addEventListener("popstate", function () {
     if (currentPage() === sharedPage) markPlayed();
   });
+  window.addEventListener("hashchange", showAlbum);
   window.addEventListener("page:load", start);
   start();
 })();

@@ -31,6 +31,7 @@ function element(extra = {}) {
     handlers,
     added,
     textContent: '',
+    closest: () => null,
     addEventListener: (type, handler) => {
       added.push(type);
       handlers[type] = handler;
@@ -93,7 +94,7 @@ function openPage({ state = null, failing = [], bar = true, refusesPlay = false,
     window,
     document: {
       getElementById: () => (bar ? player : null),
-      querySelectorAll: () => links,
+      querySelectorAll: (selector) => (selector === '.track-play' ? links : []),
     },
     sessionStorage: {
       getItem: guarded('getItem', state && JSON.stringify(state)),
