@@ -9,16 +9,17 @@ import { after, before, test } from 'node:test';
 const ROOT = join(import.meta.dirname, '..');
 const BASE_URL = 'https://sadensmol.com';
 const SONGS = [
-  { title: 'თბილისის მზიანი სია', sha256: '0f10dda93609296794230d16bbb804b7e0d94fbf215d016d2fe5f4ecc768d23f' },
-  { title: 'Дед Мороз идет!', sha256: 'c6b176cad28f6109cec40ce11d67473eccc3e2068691928796ab58468416e998' },
-  { title: 'Дядя Вася повелитель помойки', sha256: '4251871a79f3a74de6ce8f440145eea613fa995772f0d222ed4345cc4de7a83b' },
-  { title: 'Великий папа Денис', sha256: '69426495de93284b02808c86c0e4888dc801718ff3622dc163800d21a444156b' },
-  { title: 'Белый кот Беляш', sha256: '163e12ae4def8367cb92d0a383caa2dcd5f38458320403a38762f1cdf0a4017c' },
-  { title: 'Сугробы у отряда', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
+  { title: 'თბილისის მზიანი სია', file: 'თბილისის მზიანი სია.mp3', sha256: '0f10dda93609296794230d16bbb804b7e0d94fbf215d016d2fe5f4ecc768d23f' },
+  { title: 'Дед Мороз идет!', file: 'Дед Мороз идет!.mp3', sha256: 'c6b176cad28f6109cec40ce11d67473eccc3e2068691928796ab58468416e998' },
+  { title: 'Дядя Вася повелитель помойки', file: 'Дядя Вася повелитель помойки.mp3', sha256: '4251871a79f3a74de6ce8f440145eea613fa995772f0d222ed4345cc4de7a83b' },
+  { title: 'Великий папа Денис', file: 'Великий папа Денис.mp3', sha256: '69426495de93284b02808c86c0e4888dc801718ff3622dc163800d21a444156b' },
+  { title: 'Белый кот Беляш', file: 'Белый кот Беляш.mp3', sha256: '163e12ae4def8367cb92d0a383caa2dcd5f38458320403a38762f1cdf0a4017c' },
+  { title: 'Сугробы у отряда', file: 'Сугробы у отряда.mp3', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
+  { title: 'Пепа — лучший кот в мире', file: 'Пепа — лучший кот в мире.m4a', sha256: '44534d6afac4940b622ee190fecbf3d855bc34a026eacea6160261ca2846687f' },
+  { title: 'Пепа, рыжий кот', file: 'Пепа, рыжий кот.m4a', sha256: '18d3b40c45fe942d459b19fa49c5dbdb93e0ba0beff83981cb0e99f92773bd38' },
 ];
-const SONG_FILES = SONGS.map(({ title }) => `music/${title}.mp3`);
 const ALBUM_SONGS = ['Sustained Focus', 'Planning with CC', 'VS Code', 'Claude Code', 'Codex Fight', 'Death of Opus 5.0', 'Dark Luna 6.2'];
-const PAGE_SONGS = [...ALBUM_SONGS.map((title) => ({ title, file: `${title}.m4a` })), ...SONGS.map(({ title }) => ({ title, file: `${title}.mp3` }))];
+const PAGE_SONGS = [...ALBUM_SONGS.map((title) => ({ title, file: `${title}.m4a` })), ...SONGS.map(({ title, file }) => ({ title, file }))];
 const SONG_FILE = /\.(mp3|m4a)$/i;
 
 let work;
@@ -113,14 +114,14 @@ test('AC2 every page has the Music menu item between Skills and About', () => {
 });
 
 test('AC3 the site publishes exactly the song files', () => {
-  const mp3 = publishedFiles().filter((name) => /\.mp3$/i.test(name));
+  const audio = publishedFiles().filter((name) => SONG_FILE.test(name));
 
-  assert.deepEqual(mp3.sort(), [...SONG_FILES].sort());
+  assert.deepEqual(audio.sort(), PAGE_SONGS.map(({ file }) => `music/${file}`).sort());
 });
 
-for (const { title, sha256 } of SONGS) {
+for (const { title, file, sha256 } of SONGS) {
   test(`AC3 the bytes of "${title}" match the attachment`, () => {
-    const path = join(site, 'music', `${title}.mp3`);
+    const path = join(site, 'music', file);
 
     assert.ok(existsSync(path), `${relative(site, path)} is not published`);
     assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), sha256);

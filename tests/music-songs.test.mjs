@@ -67,6 +67,11 @@ function rows() {
   });
 }
 
+function singlesRows() {
+  const all = rows();
+  return all.slice(all.findIndex((row) => row.id === SONGS[0].id)).slice(0, SONGS.length);
+}
+
 function rowOf(title) {
   const found = rows().filter((row) => row['track-play']?.text === title);
   assert.equal(found.length, 1, `rows titled "${title}"`);
@@ -83,7 +88,7 @@ function looseName(name) {
 }
 
 test('AC1 the music page lists the four songs in order', () => {
-  assert.deepEqual(rows().slice(-SONGS.length).map((row) => row['track-play']?.text), SONGS.map((song) => song.title));
+  assert.deepEqual(singlesRows().map((row) => row['track-play']?.text), SONGS.map((song) => song.title));
 });
 
 test('AC1 the new rows show Track 3 and Track 4', () => {
@@ -126,7 +131,7 @@ test('AC4 the new songs have their share links', () => {
 test('AC4 the four song ids are unique and in the documented form', () => {
   const ids = rows().map((row) => row.id);
 
-  assert.deepEqual(ids.slice(-SONGS.length), SONGS.map((song) => song.id));
+  assert.deepEqual(singlesRows().map((row) => row.id), SONGS.map((song) => song.id));
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids.filter((id) => !/^[a-z0-9-]+$/.test(id ?? '')), []);
 });

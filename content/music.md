@@ -54,4 +54,10 @@ albums:
       - id: "sugroby-u-otryada"
         title: "Сугробы у отряда"
         src: "/music/Сугробы у отряда.mp3"
+      - id: "pepa-luchshiy-kot-v-mire"
+        title: "Пепа — лучший кот в мире"
+        src: "/music/Пепа — лучший кот в мире.m4a"
+      - id: "pepa-ryzhiy-kot"
+        title: "Пепа, рыжий кот"
+        src: "/music/Пепа, рыжий кот.m4a"
 ---

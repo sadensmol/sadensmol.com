@@ -48,6 +48,8 @@ const SINGLES = {
     { id: 'velikiy-papa-denis', title: 'Великий папа Денис' },
     { id: 'belyi-kot-belyash', title: 'Белый кот Беляш' },
     { id: 'sugroby-u-otryada', title: 'Сугробы у отряда' },
+    { id: 'pepa-luchshiy-kot-v-mire', title: 'Пепа — лучший кот в мире', extension: 'm4a' },
+    { id: 'pepa-ryzhiy-kot', title: 'Пепа, рыжий кот', extension: 'm4a' },
   ],
 };
 const ALBUMS = [PROGRAMMING_METAL, PROGRAMMING_DARK, SINGLES];
@@ -899,7 +901,7 @@ test('AC6 the page keeps Programming Metal first and Singles last with their son
     found,
     ALBUMS.map(({ id, extension, songs }) => ({
       album: id,
-      rows: songs.map((song, index) => [song.id, song.title, `Track ${index + 1}`, `/music/${song.title}.${extension}`, `/music/?play=${song.id}`]),
+      rows: songs.map((song, index) => [song.id, song.title, `Track ${index + 1}`, `/music/${song.title}.${song.extension ?? extension}`, `/music/?play=${song.id}`]),
     })),
   );
 });

@@ -22,6 +22,8 @@ const SINGLES = [
   { id: 'velikiy-papa-denis', title: 'Великий папа Денис' },
   { id: 'belyi-kot-belyash', title: 'Белый кот Беляш' },
   { id: 'sugroby-u-otryada', title: 'Сугробы у отряда' },
+  { id: 'pepa-luchshiy-kot-v-mire', title: 'Пепа — лучший кот в мире', extension: 'm4a' },
+  { id: 'pepa-ryzhiy-kot', title: 'Пепа, рыжий кот', extension: 'm4a' },
 ];
 const ALBUMS = [
   { id: 'programming-metal', title: 'Programming Metal' },
@@ -198,11 +200,11 @@ test('AC4 each new row has the play toggle, title link, number, Download link an
   );
 });
 
-test('AC5 Singles lists the six existing songs in order as Track 1 to Track 6 with their files, ids and share links', () => {
+test('AC5 Singles lists its songs in order as Track 1 to Track 8 with their files, ids and share links', () => {
   const rows = rowsOf(albumOf('singles'));
 
   assert.deepEqual(
     rows.map((row) => [row.id, row['track-play']?.text, row['track-number']?.text, addressOf(row['track-play']?.href ?? ''), addressOf(row['track-share']?.href ?? '')]),
-    SINGLES.map(({ id, title }, index) => [id, title, `Track ${index + 1}`, `/music/${title}.mp3`, `/music/?play=${id}`]),
+    SINGLES.map(({ id, title, extension = 'mp3' }, index) => [id, title, `Track ${index + 1}`, `/music/${title}.${extension}`, `/music/?play=${id}`]),
   );
 });
