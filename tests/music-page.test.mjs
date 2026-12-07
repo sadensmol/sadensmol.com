@@ -22,6 +22,10 @@ const PEPA_SONGS = [
   { id: 'pepa-ryzhiy-kot', title: 'Пепа, рыжий кот', file: '/music/Пепа, рыжий кот.m4a' },
 ];
 const SINGLES_IDS = [...SONG_IDS, 'belyi-kot-belyash', 'sugroby-u-otryada', ...PEPA_SONGS.map(({ id }) => id)];
+const TECH_93_SONGS = [
+  { id: 'bukhanochka', file: '/music/Буханочка.m4a' },
+  { id: 'kanikuly-s-rezhissyorom', file: '/music/каникулы с режиссёром.mp3' },
+];
 
 let work;
 let site;
@@ -162,11 +166,11 @@ test('TECH-45 the share links name the four songs', () => {
 });
 
 test('TECH-47 the Singles rows run from Track 1 to Track 8', () => {
-  assert.deepEqual(singlesRows().map((row) => row['track-number'].text), SINGLES_IDS.map((_, index) => `Track ${index + 1}`));
+  assert.deepEqual(singlesRows().slice(0, SINGLES_IDS.length).map((row) => row['track-number'].text), SINGLES_IDS.map((_, index) => `Track ${index + 1}`));
 });
 
 test('TECH-47 the Singles rows carry the share ids of the eight songs in order', () => {
-  assert.deepEqual(singlesRows().map((row) => row.id), SINGLES_IDS);
+  assert.deepEqual(singlesRows().slice(0, SINGLES_IDS.length).map((row) => row.id), SINGLES_IDS);
 });
 
 test('TECH-47 the share links of the new songs name their songs', () => {
@@ -182,6 +186,21 @@ test('TECH-47 the download link of each new song saves its own file', () => {
     .map((row) => [row['track-play'].text, decodeURIComponent(new URL(row['track-download'].href, 'https://sadensmol.com').pathname)]);
 
   assert.deepEqual(found, PEPA_SONGS.map((song) => [song.title, song.file]));
+});
+
+test('TECH-93 the Singles rows run from Track 1 to Track 10 with the two new songs last', () => {
+  assert.deepEqual(
+    singlesRows().map((row) => [row.id, row['track-number'].text]),
+    [...SINGLES_IDS, ...TECH_93_SONGS.map(({ id }) => id)].map((id, index) => [id, `Track ${index + 1}`]),
+  );
+});
+
+test('TECH-93 the play and download links of each new song point to its own file', () => {
+  const found = rows()
+    .filter((row) => TECH_93_SONGS.some(({ id }) => id === row.id))
+    .map((row) => [row.id, decodeURIComponent(row['track-play'].href), decodeURIComponent(row['track-download'].href), 'download' in row['track-download']]);
+
+  assert.deepEqual(found, TECH_93_SONGS.map(({ id, file }) => [id, file, file, true]));
 });
 
 test('E-f every page loads the six scripts in order with matching integrity hashes', () => {

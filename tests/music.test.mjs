@@ -17,6 +17,8 @@ const SONGS = [
   { title: 'Сугробы у отряда', file: 'Сугробы у отряда.mp3', sha256: 'be875af6ec881f9675503ab43136b6492f0d907b858e570b3803b7a16f2cf78d' },
   { title: 'Пепа — лучший кот в мире', file: 'Пепа — лучший кот в мире.m4a', sha256: '44534d6afac4940b622ee190fecbf3d855bc34a026eacea6160261ca2846687f' },
   { title: 'Пепа, рыжий кот', file: 'Пепа, рыжий кот.m4a', sha256: '18d3b40c45fe942d459b19fa49c5dbdb93e0ba0beff83981cb0e99f92773bd38' },
+  { title: 'Буханочка', file: 'Буханочка.m4a', sha256: '9b43ce49029853b10a577440db020cda81550515b49c34b956889d7bd32993f4' },
+  { title: 'каникулы с режиссёром', file: 'каникулы с режиссёром.mp3', sha256: '22210328fcbfc9a171c7d315550d93409709b0c7f9a682ce46bc1f9e652da2a4' },
 ];
 const ALBUM_SONGS = ['Sustained Focus', 'Planning with CC', 'VS Code', 'Claude Code', 'Codex Fight', 'Death of Opus 5.0', 'Dark Luna 6.2'];
 const PAGE_SONGS = [...ALBUM_SONGS.map((title) => ({ title, file: `${title}.m4a` })), ...SONGS.map(({ title, file }) => ({ title, file }))];
