@@ -60,4 +60,10 @@ albums:
       - id: "pepa-ryzhiy-kot"
         title: "Пепа, рыжий кот"
         src: "/music/Пепа, рыжий кот.m4a"
+      - id: "bukhanochka"
+        title: "Буханочка"
+        src: "/music/Буханочка.m4a"
+      - id: "kanikuly-s-rezhissyorom"
+        title: "каникулы с режиссёром"
+        src: "/music/каникулы с режиссёром.mp3"
 ---
