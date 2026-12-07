@@ -24,6 +24,8 @@ const SINGLES = [
   { id: 'sugroby-u-otryada', title: 'Сугробы у отряда' },
   { id: 'pepa-luchshiy-kot-v-mire', title: 'Пепа — лучший кот в мире', extension: 'm4a' },
   { id: 'pepa-ryzhiy-kot', title: 'Пепа, рыжий кот', extension: 'm4a' },
+  { id: 'bukhanochka', title: 'Буханочка', extension: 'm4a' },
+  { id: 'kanikuly-s-rezhissyorom', title: 'каникулы с режиссёром' },
 ];
 const ALBUMS = [
   { id: 'programming-metal', title: 'Programming Metal' },
@@ -200,7 +202,7 @@ test('AC4 each new row has the play toggle, title link, number, Download link an
   );
 });
 
-test('AC5 Singles lists its songs in order as Track 1 to Track 8 with their files, ids and share links', () => {
+test('AC5 Singles lists its songs in order as Track 1 to Track 10 with their files, ids and share links', () => {
   const rows = rowsOf(albumOf('singles'));
 
   assert.deepEqual(

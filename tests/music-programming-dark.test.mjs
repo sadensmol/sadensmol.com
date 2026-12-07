@@ -50,6 +50,8 @@ const SINGLES = {
     { id: 'sugroby-u-otryada', title: 'Сугробы у отряда' },
     { id: 'pepa-luchshiy-kot-v-mire', title: 'Пепа — лучший кот в мире', extension: 'm4a' },
     { id: 'pepa-ryzhiy-kot', title: 'Пепа, рыжий кот', extension: 'm4a' },
+    { id: 'bukhanochka', title: 'Буханочка', extension: 'm4a' },
+    { id: 'kanikuly-s-rezhissyorom', title: 'каникулы с режиссёром' },
   ],
 };
 const ALBUMS = [PROGRAMMING_METAL, PROGRAMMING_DARK, SINGLES];
@@ -923,4 +925,16 @@ test('AC7 the share link of the last song Dark Luna 6.2 shows Programming Dark a
   const page = openPage('/music/?play=dark-luna-6-2');
 
   assert.deepEqual(await view(page), { shown: ['programming-dark'], current: ['#programming-dark'], playing: '/music/Dark Luna 6.2.m4a' });
+});
+
+test('TECH-93 the share link of Буханочка shows Singles and starts that song', async () => {
+  const page = openPage('/music/?play=bukhanochka');
+
+  assert.deepEqual(await view(page), { shown: ['singles'], current: ['#singles'], playing: '/music/Буханочка.m4a' });
+});
+
+test('TECH-93 the share link of the last song каникулы с режиссёром shows Singles and starts that song', async () => {
+  const page = openPage('/music/?play=kanikuly-s-rezhissyorom');
+
+  assert.deepEqual(await view(page), { shown: ['singles'], current: ['#singles'], playing: '/music/каникулы с режиссёром.mp3' });
 });
