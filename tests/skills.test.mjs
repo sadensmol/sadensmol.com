@@ -148,9 +148,17 @@ test('the skills overview shows 36 skills, 10 agents, 3 harnesses and 2 flows', 
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ');
 
-  for (const stat of [/\b36 skills\b/i, /\b10 agents\b/i, /\b3 harnesses\b/i, /\b2 flows\b/i]) {
+  for (const stat of [/\b39 skills\b/i, /\b10 agents\b/i, /\b3 harnesses\b/i, /\b2 flows\b/i]) {
     assert.match(text, stat);
   }
+});
+
+test('the skills inventory has one current total per category without conflicting or duplicate totals', () => {
+  const stats = builtPage(OVERVIEW).match(/<div\b[^>]*class=["']skills-stats["'][^>]*>([\s\S]*?)<\/div>\s*<\/div>/i)?.[1] ?? '';
+  const totals = stats.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    .match(/\b\d+\s+(?:skills|agents|harnesses|flows)\b/gi) ?? [];
+
+  assert.deepEqual(totals, ['39 skills', '10 agents', '3 harnesses', '2 flows']);
 });
 
 test('the skills section builds its sub-pages and publishes no feed', () => {

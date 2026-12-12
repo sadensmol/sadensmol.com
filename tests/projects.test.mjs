@@ -139,7 +139,7 @@ const PROJECTS = [
     links: ['https://github.com/sadensmol/ivms666'],
   },
 ];
-const PROJECT_PAGES = PROJECTS.map((project) => project.path);
+const PROJECT_PAGES = [...PROJECTS.map((project) => project.path), '/projects/gladius/'];
 const VIEWS = [OVERVIEW, ...PROJECT_PAGES];
 
 let work;
@@ -254,6 +254,12 @@ test('the projects overview links to the three project pages in order, each card
   );
 
   assert.deepEqual(projectLinks, PROJECT_PAGES);
+  const cards = [...content.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)]
+    .filter(([tag]) => (attribute(tag, 'class') ?? '').split(/\s+/).includes('skills-card'));
+  assert.deepEqual(cards.map(([tag]) => resolved(attribute(tag, 'href'), OVERVIEW)), PROJECT_PAGES);
+  assert.equal(text(cards.at(-1)?.[1].match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)?.[1] ?? ''), 'Gladius');
+  assert.ok(text(cards.at(-1)?.[1].match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '').length > 0,
+    'the Gladius card has a tagline');
   assert.ok(
     positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])),
     `the overview shows each project name followed by its tagline, in order: ${positions.join(', ')}`,
@@ -368,6 +374,7 @@ test('the project pages link Next to the following project and the last one has 
   assert.deepEqual(next, [
     { path: '/projects/blogger/', built: true, next: ['/projects/ivms777/'] },
     { path: '/projects/ivms777/', built: true, next: ['/projects/ivms666/'] },
-    { path: '/projects/ivms666/', built: true, next: [] },
+    { path: '/projects/ivms666/', built: true, next: ['/projects/gladius/'] },
+    { path: '/projects/gladius/', built: true, next: [] },
   ]);
 });
