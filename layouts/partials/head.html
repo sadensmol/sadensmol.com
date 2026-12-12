@@ -3,7 +3,14 @@
 
 {{- $title := cond .IsHome .Site.Title (printf "%s — %s" .Title .Site.Title) -}}
 {{- $description := or .Description .Site.Params.description -}}
-{{- $ogImage := or .Params.image .Site.Params.image -}}
+{{- /* a post without its own image shows its first image in link previews */ -}}
+{{- $firstImage := "" -}}
+{{- if .IsPage -}}
+  {{- with findRESubmatch `<img[^>]+src="?([^" >]+)` .Content 1 -}}
+    {{- $firstImage = index (index . 0) 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- $ogImage := or .Params.image $firstImage .Site.Params.image -}}
 {{- $author := or .Params.author .Site.Params.author -}}
 
 <title>{{ $title }}</title>
