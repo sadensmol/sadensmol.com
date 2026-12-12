@@ -6,13 +6,16 @@
 
 ## Article review and publication
 
+- Keep all draft article content local until full review and explicit approval of the current draft.
+- Local commits are allowed. Do not push to GitHub, create a PR, or upload draft content before review completion.
+- Use local service-owned headless Plannotator review before any PR exists; a registered PR Test is not a pre-review requirement.
 - Never automatically open, reopen, or reload companion pages or browser tabs.
-- When an unmerged draft is ready, send one verified Plannotator review link in its Slack thread. The owner opens it later.
+- When a local draft is ready, send one verified Plannotator review link in its Slack thread. The owner opens it later.
 - Apply owner comments and new material, preserve comments, and repeat review until the owner explicitly approves the current draft.
 - Send a fresh link only for a genuinely revised, ready draft. Do not repost unchanged content or require immediate review.
 - Dismissal, a closed tab, or approval of an earlier revision never approves the current draft.
-- Provide an actual service-owned, RUNNING unmerged PR Test preview before merge or publication; Plannotator alone does not replace it.
-- Merge and deploy only after explicit approval of the current draft.
+- Never ask the owner for technical setup; the control room owns local headless review transport.
+- After explicit approval of the current draft, follow the normal GitHub and release stages. Do not merge or deploy before approval.
 
 ## Images
 
