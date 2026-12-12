@@ -3,8 +3,8 @@ title: "Toolkit"
 linkTitle: "Toolkit"
 weight: 4
 kicker: "Use any part on its own"
-pitch: "One source for three harnesses, an always-on router, a six-reviewer code review, a git safety net and a weekly retro."
-description: "The parts of my agent skills you can use on their own: one source for Claude Code, Codex and OpenCode, an always-on router, a code review with six reviewers, a git safety net, a weekly retro and learn."
+pitch: "Shared coding tools, Metabase analytics, Multica delegation and Upwork guidance. Use the parts you need."
+description: "Reusable agent skills for coding, reviews, project memory, Metabase, Multica and Upwork, with shared instructions and harness-specific tools."
 author: "Denis Sazonov"
 image: "/images/profile.jpg"
 keywords:
@@ -15,7 +15,7 @@ keywords:
   - agent retro
 ---
 
-<p class="skills-lede"><strong>Take what you need.</strong> You do not have to adopt the whole flow. These parts work on their own, in any repo and any harness.</p>
+<p class="skills-lede"><strong>Take what you need.</strong> You do not have to adopt the whole flow. Use individual skills with their supported tools, without starting Autopilot.</p>
 
 ## One source, three harnesses
 
@@ -24,6 +24,18 @@ The skills use the open [Agent Skills](https://agentskills.io) format. The same 
 live everywhere in the next session. One small runtime file per harness maps the few
 mechanical differences (subagents, background jobs, questions), so the skills stay
 harness-neutral. Where: `harness/`.
+
+Shared instructions do not make every runtime feature universal. Claude Code has hooks; OpenCode loads standing instructions through configuration. Each runtime file names its own capabilities and limits.
+
+Type `/sadensmol` to discover this namespace's commands, then `/sadensmol <command>` to use one. The list comes from installed skill metadata.
+
+## Plans, project memory and device statistics
+
+The shared plan format gives each acceptance outcome a stable ID. It keeps sources, questions and decisions on record, so a later review can follow the choices.
+
+Project memory lives in `AGENTS.md`, with an `@AGENTS.md` import in `CLAUDE.md`. It keeps lasting product rules across tickets; machine settings and credentials stay in the local registry.
+
+Claude Code and OpenCode also show remote device statistics on Linux and SSH sessions: host, CPU, GPU, memory and working-folder disk use. Unavailable metrics stay hidden. This does not imply that every harness has the same display.
 
 ## The always-on router
 
@@ -81,6 +93,24 @@ cost effort and gave nothing, and removes them. So the system gets safer and fas
 `sadensmol-learn` (`/learn`) closes the loop between retros. When I correct the agent, the
 correction goes back into the skill that owns it, so the same mistake does not happen twice.
 
+## Metabase: saved analytics you can verify
+
+`sadensmol-metabase` works with questions, dashboards, filters and alerts. It searches for existing objects first and follows the workspace's collection and naming rules.
+
+Verification means running the saved question with default and alternative values, then checking the dashboard's actual filters. Reading a saved definition alone does not prove the defaults work. Alerts need an explicit request because they send messages to other people.
+
+## Multica: delegate through the CLI
+
+`sadensmol-multica` connects to a team board where coding agents take issues and return branches and pull requests. It uses the CLI for work; the browser serves sign-in only.
+
+The skill follows the workspace's server-side guidance, watches delegated work and relays changes. While a run is active, its agent owns the branch. Taking over requires an explicit handoff; it does not permit competing pushes or a force-reset.
+
+## Upwork: measure demand before changing a profile
+
+`sadensmol-upwork` compares recent client demand with the freelancer's evidence, then helps with profiles, portfolios and catalog offers. It works in the user's signed-in browser and verifies saved changes.
+
+It does not spend money or Connects without consent. Proposals and paid visibility are not free setup steps. Policy agreements and catalog submissions need approval too; account sign-in and two-factor codes stay with the person.
+
 ## What is inside
 
 | Area | Skills |
@@ -90,5 +120,8 @@ correction goes back into the skill that owns it, so the same mistake does not h
 | **Languages** | Go · TypeScript · Python · Swift · Dart · Flutter |
 | **Engineering** | API design (REST, OpenAPI, gRPC) · PostgreSQL · system design · design patterns |
 | **Trackers & chat** | Linear · Jira · Slack |
+| **Analytics** | Metabase questions · dashboards · filters · alerts |
+| **Delegation** | Multica CLI · agent runs · branch handoffs |
+| **Freelance work** | Upwork demand · profiles · portfolios · catalog |
 | **Infra** | Kubernetes · tmux · agterm · Jetson Orin Nano · Hugging Face |
 | **Writing** | articles · books · invoices |
