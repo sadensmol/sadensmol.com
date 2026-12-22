@@ -17,6 +17,10 @@
 - Never ask the owner for technical setup; the control room owns local headless review transport.
 - After explicit approval of the current draft, follow the normal GitHub and release stages. Do not merge or deploy before approval.
 
+## Article content
+
+- Articles disclose no private data of an employer or client: no internal hosts, private repos, people, channels, ticket prefixes, partner or customer names, tokens or internal numbers.
+
 ## Images
 
 - Inspect every article image. Scale large images proportionally with their complete composition and natural aspect ratio.
