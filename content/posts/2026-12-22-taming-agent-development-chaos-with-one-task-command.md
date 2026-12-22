@@ -93,7 +93,7 @@ Codex, OpenCode and Antigravity have their own installers. Don't copy them from 
 
 https://github.com/sadensmol/skills#install
 
-One more thing. `/task` needs to know which company you work for. It reads that from a local `.workspace/settings.json`, and it stops and names the file when there is none. `/sadensmol workspace new` sets it up for you.
+One more thing. `/task` runs inside [agterm](https://agterm.com), a macOS terminal built for agentic work. Outside it, `/task` just tells you to start Claude inside agterm first. The agterm workspace name tells `/task` which company you work for. Without a match, it reads a local `.workspace/settings.json`, and `/sadensmol workspace new` sets that up for you.
 
 ## One task, start to finish
 
