@@ -49,15 +49,21 @@ The failed recoveries pile up on switch days: Google got 54 of its 82 on 2026-12
 
 ## What each model is good for
 
-![Finished tasks by kind of work. UI and visuals: Claude 28 merged of 28 ended, GPT 8 of 8, Gemini no runs. Articles and docs: Claude 2 of 2, GPT 1 of 2, Gemini no runs. Autopilot and skills: Claude 3 of 5, GPT no runs, Gemini 1 of 1. Bug-fix batches: Claude 7 of 8, GPT 4 of 5, Gemini 3 of 3. Logic and backend: Claude 28 of 29, GPT 12 of 13, Gemini 1 of 1. Tests and QA: Claude no runs, GPT 2 of 2, Gemini 2 of 2.](/images/posts/autopilot-providers-best-for.jpg)
+I checked every run in the window, not only the titles. Each run got a kind from its product, its issue title, the files its pull request changed, and the words of its issue and plan. Each role session (builder, QA or review) counts for the provider that spent 80% of that role's tokens in the run.
 
-The kind comes from each issue title. Here is what the data supports, with small samples marked:
+![Kind of work per provider. Fresh tokens per merged run: UI and visuals 2.5M for Anthropic (28 of 28 merged) and 7.1M for OpenAI (14 of 14); logic and backend 3.1M (25 of 26) and 8.1M (5 of 6); bug fixes 4.8M (9 of 10) and 4.4M (6 of 7); autopilot tooling 3.3M for Anthropic (3 of 5). Rework loops per run: UI 0.45 and 3, logic 0.51 and 3.33, bug fixes 0.7 and 2.14. Stuck signals per run: UI 1 and 19.75, logic 5.64 and 15.5, bug fixes 0 and 1.57. Every Google cell, docs and articles, and tests are thin: fewer than 5 ended runs.](/images/posts/autopilot-providers-kinds.jpg)
 
-- **Claude Opus 5.5: UI, logic and long unattended loops.** 28 of 28 UI runs and 28 of 29 logic runs merged, with the fewest stalls. Autopilot and skill work was its weakest kind: 3 of 5, a small sample.
-- **GPT-6.1 Sol: logic and UI, under supervision.** 12 of 13 logic runs and 8 of 8 UI runs merged, but 3.36 stall warnings per run-day make it a bad night driver.
-- **Gemini 4 Neon: bug fixes and tests.** 3 of 3 bug-fix batches and 2 of 2 test tasks merged, with the lowest median fresh input. That's a small sample: Google worked only 7 tasks in 3 days. It never got UI work, so I can't judge it there.
+Claude and OpenAI merged every ended UI run: 28 of 28 and 14 of 14. So the merge rate doesn't split them, but the cost does. A merged UI run took 2.5M fresh tokens with Claude and 7.1M with OpenAI, with 0.45 against 3 rework loops per run. Logic looks the same: 3.1M against 8.1M. Bug fixes are the one kind where OpenAI was close: 4.4M against Claude's 4.8M, but with 2.14 rework loops per run against 0.7. Google's 7 tasks in 3 days give no kind with 5 ended runs, so its cells are thin.
 
-What about design taste and deep thinking? No counter measures them. The closest signal is the rework loop: 0.86 per run-day for Claude, 0.95 for OpenAI and 1.23 for Google.
+![Roles per provider. Builder: QA fail verdicts per run 0.34 for Anthropic over 86 runs, 1.77 for OpenAI over 31 and 0 for Google over 5; review rejections per run 0.5, 0.81 and 1.2; gate fails per run 0.27, 0.13 and 0.4; builder tokens per merged run 0.9M, 1.2M and 1.1M. QA: reports that failed the work 9% of 307, 25% of 221 and 3% of 35; QA passed, then the gate failed 16% of 148 passes, 9% of 76 and 16% of 19; QA tokens per merged run 0.8M, 1.4M and 0.6M. Review: reviews that rejected the work 27% of 166, 38% of 74 and 41% of 27; P0/P1 findings per review 0.45, 0.66 and 3.22; review tokens per merged run 0.7M, 2.0M and 1.0M.](/images/posts/autopilot-providers-roles.jpg)
+
+The roles tell another story. OpenAI was the strictest QA: it failed 25% of its QA reports, against 9% for Claude and 3% for Google. And its passes held best: the gate failed after 9% of its QA passes, against 16% for Claude and for Google. As a reviewer, Google rejected the most work, 41% of its reviews with 3.22 P0/P1 findings each, on 27 reviews in 3 days. Were those rejections right? The logs don't say, so I don't rank the reviewers.
+
+- **Claude Opus 5.5: building UI and logic, and the night shift.** The cheapest merged runs and the fewest rework loops in both kinds.
+- **GPT-6.1 Sol: QA.** The strictest QA, and the fewest QA passes that the gate failed later. As a builder it cost more and looped more.
+- **Gemini 4 Neon: too thin to place by kind.** As a reviewer it rejected the most work, but 27 reviews in 3 days are a small sample.
+
+What about design taste and deep thinking? No counter measures them.
 
 ## My gut vs the numbers
 
@@ -87,9 +93,9 @@ The five ways this can lie: each provider worked in a different week on differen
 
 Five criteria, 3 points for a 1st place, 2 for a 2nd and 1 for a 3rd:
 
-1. **Claude Opus 5.5 in Claude Code, 14 of 15 points.** The most work per token and per day, the fewest stalls, and no rate limit in three weeks. Best for UI, logic and the night shift.
-2. **Gemini 4 Neon in Antigravity, 9 points.** Every ended run merged and few stall warnings, but its plan stopped it after 3.0 days. Best for bug fixes and tests, as a reserve. A small sample: 7 tasks in 3 days.
-3. **GPT-6.1 Sol in OpenCode, 7 points.** Real work on logic and UI, but the most stall warnings and the most tokens per task. Best for daytime bursts, under supervision.
+1. **Claude Opus 5.5 in Claude Code, 14 of 15 points.** The most work per token and per day, the fewest stalls, and no rate limit in three weeks. Best for building UI and logic, and for the night shift.
+2. **Gemini 4 Neon in Antigravity, 9 points.** Every ended run merged and few stall warnings, but its plan stopped it after 3.0 days. A strict reviewer, kept as a reserve. A small sample: 7 tasks in 3 days.
+3. **GPT-6.1 Sol in OpenCode, 7 points.** Real work, but the most stall warnings and the most tokens per task. Best as QA: the strictest one, and its passes held best.
 
 And don't switch in the middle of a task: the failed recoveries pile up on switch days, and mixed tasks cost the most tokens.
 
