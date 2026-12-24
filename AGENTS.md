@@ -20,6 +20,7 @@
 ## Article content
 
 - Articles disclose no private data of an employer or client: no internal hosts, private repos, people, channels, ticket prefixes, partner or customer names, tokens or internal numbers.
+- Articles disclose no specifics of the owner's own machines or setup: no hardware model, CPU, memory, swap, disk sizes or free space, hostnames, versions, or security measures (disk encryption, memory guards). Describe the setup only in general terms, in text and in images.
 
 ## Images
 
