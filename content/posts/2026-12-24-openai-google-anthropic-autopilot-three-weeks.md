@@ -45,9 +45,9 @@ Overall, 78% of the fresh tokens ended in merged work and 13% went to the contro
 
 ## What one task costs
 
-![What one finished task costs. Tasks per active day: Anthropic 5.7 (68 of 89 finished), OpenAI 3.4 (27 of 30), Google 2.3 (7 of 7). Median fresh input per finished task: 2.8M, 5.8M and 2.6M, and 5.9M for mixed tasks. Median cache read: 37M, 124M and 61M, and 171M for mixed tasks. Plan quota per finished task: 1.0-2.8% of a week for Anthropic, up to 4.3% of the plan limit for OpenAI, up to 14.3% of the month for Google.](/images/posts/autopilot-providers-cost-per-task.jpg)
+![What one finished task costs. Tasks per active day: Anthropic 5.7 (68 of 89 finished), OpenAI 3.4 (27 of 30), Google 2.3 (7 of 7). Median fresh input per finished task: 2.8M, 5.8M and 2.6M, and 5.9M for mixed tasks. Median output: 197K, 329K and 316K, and 655K for mixed tasks. Median cache read: 37M, 124M and 61M, and 171M for mixed tasks. Plan quota per finished task: 1.0-2.8% of a week for Anthropic, up to 4.3% of the plan limit for OpenAI, up to 14.3% of the month for Google.](/images/posts/autopilot-providers-cost-per-task.jpg)
 
-Google was the leanest on fresh input, with a median of 2.6M per task. OpenAI read 2.1x the fresh input of Claude and 3.4x the cache reads. "Mixed" tasks lived through a switch, and their median of 5.9M fresh input is the highest of all. The quota is "at most", because my Mac shares the same plans.
+Google was the leanest on fresh input, with a median of 2.6M per task. Claude wrote the least output: 197K per task, against 329K for OpenAI and 316K for Google. OpenAI read 2.1x the fresh input of Claude and 3.4x the cache reads. "Mixed" tasks lived through a switch, and their median of 5.9M fresh input is the highest of all. The quota is "at most", because my Mac shares the same plans.
 
 ## Who got stuck
 
@@ -61,11 +61,11 @@ The failed recoveries pile up on switch days: Google got 54 of its 82 on 2026-12
 
 ![Finished tasks by kind of work. UI and visuals: Claude 28 merged of 28 ended, GPT 8 of 8, Gemini no runs. Articles and docs: Claude 2 of 2, GPT 1 of 2, Gemini no runs. Autopilot and skills: Claude 3 of 5, GPT no runs, Gemini 1 of 1. Bug-fix batches: Claude 7 of 8, GPT 4 of 5, Gemini 3 of 3. Logic and backend: Claude 28 of 29, GPT 12 of 13, Gemini 1 of 1. Tests and QA: Claude no runs, GPT 2 of 2, Gemini 2 of 2.](/images/posts/autopilot-providers-best-for.jpg)
 
-The kind comes from each issue title. Here is what the data supports:
+The kind comes from each issue title. Here is what the data supports, with small samples marked:
 
-- **Claude Opus 5.5: UI, logic and long unattended loops.** 28 of 28 UI runs and 28 of 29 logic runs merged, with the fewest stalls. Autopilot and skill work was its weakest kind: 3 of 5.
+- **Claude Opus 5.5: UI, logic and long unattended loops.** 28 of 28 UI runs and 28 of 29 logic runs merged, with the fewest stalls. Autopilot and skill work was its weakest kind: 3 of 5, a small sample.
 - **GPT-6.1 Sol: logic and UI, under supervision.** 12 of 13 logic runs and 8 of 8 UI runs merged, but 3.36 stall warnings per run-day make it a bad night driver.
-- **Gemini 4 Neon: bug fixes and tests.** 3 of 3 bug-fix batches and 2 of 2 test tasks merged, on the leanest fresh input. It never got UI work, so I can't judge it there.
+- **Gemini 4 Neon: bug fixes and tests.** 3 of 3 bug-fix batches and 2 of 2 test tasks merged, on the leanest fresh input. That's a small sample: Google worked only 7 tasks in 3 days. It never got UI work, so I can't judge it there.
 
 What about design taste and deep thinking? No counter measures them. The closest signal is the rework loop: 0.86 per run-day for Claude, 0.95 for OpenAI and 1.23 for Google.
 
@@ -93,7 +93,7 @@ The five ways this can lie: each provider worked in a different week on differen
 
 ## Summary
 
-**1st Claude Opus 5.5, 2nd Gemini 4 Neon, 3rd GPT-6.1 Sol.** Claude is my default driver for UI, logic and the night shift. Gemini is a lean reserve for bug fixes and tests, until its quota runs out. GPT-6.1 Sol is the backup for daytime bursts. And don't switch in the middle of a task: the failed recoveries pile up on switch days, and mixed tasks cost the most tokens.
+**1st Claude Opus 5.5, 2nd Gemini 4 Neon, 3rd GPT-6.1 Sol.** Claude is my default driver for UI, logic and the night shift. Gemini is a lean reserve for bug fixes and tests, until its quota runs out, but its place rests on a small sample of 7 tasks in 3 days. GPT-6.1 Sol is the backup for daytime bursts. And don't switch in the middle of a task: the failed recoveries pile up on switch days, and mixed tasks cost the most tokens.
 
 Thanks for reading!
 
