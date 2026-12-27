@@ -8,6 +8,7 @@ Personal blog built with [Hugo](https://gohugo.io/) and deployed to GitHub Pages
 cp .env.sample .env   # fill in the values, see below
 make up               # hugo server on http://localhost:1313
 make add-post         # create a new post
+make infra-check      # Terraform fmt, validate and tests in Docker (mock providers, no credentials)
 ```
 
 `.env` is gitignored and loaded by `make`.
@@ -48,3 +49,63 @@ set -a; . ./.env; set +a
 NEW_POSTS='[{"title":"…","url":"https://sadensmol.com/posts/…/","description":"…"}]' \
   bash .github/scripts/notify-subscribers.sh
 ```
+
+## Infrastructure
+
+Terraform in `infra/` describes the hosting setup of the blog:
+
+- The nine DNS records of the blog on the Cloudflare zone `sadensmol.com`, all proxied with automatic TTL: four A and four AAAA records of `sadensmol.com` with the GitHub Pages addresses, and `www.sadensmol.com` as a CNAME to `sadensmol.github.io`.
+- The GitHub Pages settings of `sadensmol/sadensmol.com`: built by the workflow, custom domain `sadensmol.com`, HTTPS enforced.
+
+The zone is shared. Other projects (gladius, anemica) own their own records on it, and this Terraform never reads, imports or changes them. It looks only at the A, AAAA and CNAME records of `sadensmol.com` and `www.sadensmol.com`.
+
+### How CI applies it
+
+The workflow `.github/workflows/infra.yml` runs on every push and pull request that changes `infra/` or the workflow:
+
+1. The job `infra` checks the Terraform with no credentials: `fmt`, `validate`, `terraform test` with mock Cloudflare and GitHub providers, and the tests of the two helper scripts (`node --test infra/tests/*.test.mjs`).
+2. On `main`, the job `apply` runs in the GitHub environment `infra`. It fails at once and names each missing secret. `infra/state-backend.sh` derives the R2 keys of the state bucket from the Cloudflare token (key id = token id, secret = SHA-256 of the token) and writes `infra/backend.hcl`. Then `terraform apply` runs with its state in the R2 bucket `sadensmol-com-tfstate`. Each secret reaches only the step that needs it.
+
+Only CI applies the Terraform. Nobody runs `terraform apply` from a laptop. The Hugo deploy (`deploy.yml`) is separate and does not wait for the infra.
+
+### Adoption without downtime
+
+Before each plan, Terraform reads the live A, AAAA and CNAME records of the two blog names (`infra/modules/adopt`):
+
+- A live record with the same name, type and content as a declared one is imported with its own record id. An import changes only the Terraform state, so the record and the blog stay as they are.
+- A declared record with no live twin is created.
+- A live record with no declared twin stays in place. The apply shows the warning `undeclared_blog_records`, which names it.
+
+The Pages site is imported by the repo name. Every blog record and the Pages site carry `prevent_destroy`, so Terraform refuses any plan that would delete or replace them. To stop managing a record, replace its declaration with a `removed` block with `lifecycle { destroy = false }`. Never just delete it from the code.
+
+### Secrets and permissions
+
+| Secret (GitHub environment `infra`) | Holds |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | an account-owned Cloudflare API token, see below |
+| `CLOUDFLARE_ACCOUNT_ID` | the Cloudflare account (R2 endpoint, token check) |
+| `CLOUDFLARE_ZONE_ID` | the id of the zone `sadensmol.com` |
+| `INFRA_GITHUB_TOKEN` | a fine-grained GitHub token, see below |
+
+The Cloudflare token has only these permissions:
+
+- Zone → DNS → Edit, on the zone `sadensmol.com` only. Cloudflare cannot limit a token to single records, so Terraform itself keeps to the blog records.
+- Account → Workers R2 Storage Bucket Item Read and Write, on the bucket `sadensmol-com-tfstate` only. It cannot reach other buckets, such as the anemica state.
+
+The GitHub token is a fine-grained token on the repo `sadensmol/sadensmol.com` only, with an expiry date:
+
+- Administration: Read and write. GitHub requires it to change the Pages settings. It also allows deleting the repo, so the token lives only in the environment `infra`.
+- Pages: Read and write.
+- Metadata: Read.
+
+The four secrets live only in the environment `infra`, never as repository secrets. `infra/github/infra-environment.sh` sets the environment up through the GitHub API: one deployment branch rule, `main`, and no admin bypass. It deletes a repository-level copy of a secret only when the environment holds the same name. It exits 1 and names each gap, and 0 when the environment is complete. You can run it again safely.
+
+One-time owner steps:
+
+1. In Cloudflare, create the R2 bucket `sadensmol-com-tfstate`. The token can reach only this bucket, so it cannot create the bucket itself.
+2. Create the Cloudflare token and the GitHub token with the permissions above.
+3. Run `infra/github/infra-environment.sh`. It creates the environment.
+4. Set each secret: `gh secret set <NAME> --env infra --repo sadensmol/sadensmol.com`.
+5. Run `infra/github/infra-environment.sh` again. It must exit 0.
+6. Start the first apply: `gh workflow run infra.yml --ref main`. Its log shows `will be imported` for each live blog record that matches, and the `undeclared_blog_records` warning for any record left aside.
+
