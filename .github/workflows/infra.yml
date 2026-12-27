@@ -1,0 +1,82 @@
+name: infra
+
+on:
+  push:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  infra:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+        working-directory: infra
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+        working-directory: infra
+      - run: terraform validate
+        working-directory: infra
+      - run: terraform test
+        working-directory: infra
+      - name: infra script tests
+        run: node --test infra/tests/*.test.mjs
+
+  apply:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [infra]
+    runs-on: ubuntu-24.04
+    environment: infra
+    concurrency:
+      group: infra
+      cancel-in-progress: false
+    steps:
+      - name: check deploy secrets
+        env:
+          HAS_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID != '' }}
+          HAS_INFRA_GITHUB_TOKEN: ${{ secrets.INFRA_GITHUB_TOKEN != '' }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_ZONE_ID INFRA_GITHUB_TOKEN; do
+            has="HAS_${name}"
+            if [ "${!has}" != "true" ]; then
+              echo "::error::missing secret in the GitHub environment infra: ${name}"
+              missing=1
+            fi
+          done
+          exit "${missing}"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - id: state
+        run: infra/state-backend.sh
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: terraform -chdir=infra init -input=false -lockfile=readonly -backend-config=backend.hcl
+        env:
+          AWS_ACCESS_KEY_ID: ${{ steps.state.outputs.access_key_id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.state.outputs.secret_access_key }}
+      - run: terraform -chdir=infra apply -auto-approve -input=false
+        env:
+          AWS_ACCESS_KEY_ID: ${{ steps.state.outputs.access_key_id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.state.outputs.secret_access_key }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_VAR_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          GITHUB_TOKEN: ${{ secrets.INFRA_GITHUB_TOKEN }}

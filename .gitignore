@@ -5,3 +5,5 @@
 .claude/
 .env
 /node_modules/
+infra/.terraform/
+infra/backend.hcl

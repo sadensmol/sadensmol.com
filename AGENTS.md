@@ -31,3 +31,11 @@
 
 - After confirmed article deployment, use the article-writing skill to generate LinkedIn, X.com, and Threads text drafts only.
 - Generate no social drafts before confirmed deployment. Publish social text only after a separate request.
+
+## Infrastructure
+
+- The blog DNS records (`sadensmol.com`, `www.sadensmol.com`) and the GitHub Pages settings live in Terraform in `infra/`; change them only there, never by hand in a dashboard.
+- Only CI applies the Terraform (workflow `infra`, job `apply`, from `main`); nobody runs `terraform apply` from a laptop.
+- The Cloudflare zone `sadensmol.com` is shared: this repo manages only the blog records; other projects (gladius, anemica) own their own records.
+- Terraform never deletes or replaces a blog record or the Pages site; existing records are imported, and a record leaves management through a `removed` block that keeps it.
+- Deploy tokens have only the permissions the Terraform needs, and live only in the GitHub environment `infra`, open to `main` only.
