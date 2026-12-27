@@ -10,6 +10,18 @@ data "cloudflare_dns_records" "blog" {
   }
 }
 
+module "adopt" {
+  source   = "./modules/adopt"
+  live     = flatten([for d in data.cloudflare_dns_records.blog : d.result])
+  declared = local.records
+}
+
+import {
+  for_each = module.adopt.import_ids
+  to       = cloudflare_dns_record.blog[each.key]
+  id       = "${var.zone_id}/${each.value}"
+}
+
 resource "cloudflare_dns_record" "blog" {
   for_each = local.records
   zone_id  = var.zone_id
@@ -21,12 +33,12 @@ resource "cloudflare_dns_record" "blog" {
 }
 
 output "record_import_ids" {
-  value = {}
+  value = module.adopt.import_ids
 }
 
 check "undeclared_blog_records" {
   assert {
-    condition     = length(data.cloudflare_dns_records.blog) >= 0
+    condition     = length(module.adopt.undeclared) >= 0
     error_message = "contract stub"
   }
 }
