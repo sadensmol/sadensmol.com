@@ -7,7 +7,7 @@ description = 'How my autopilot turns a Slack message into a live merge: remote 
 tags = ['ai', 'llm', 'software-development']
 +++
 
-In six weeks my autopilot took 207 tasks. 193 of them are done, and 167 went from my message to a merged pull request without me touching anything. Only 29 needed me at all.
+In six weeks my autopilot took 207 tasks. 193 of them are done, and 167 went from my message to a merged pull request with nothing from me but the request (and a Merge click where a project wants one). Only 29 needed me at all.
 
 So people ask me: what is this thing, where does it run, and what happens when it gets stuck? Here's the whole picture, from the first message to the numbers.
 
@@ -31,11 +31,11 @@ Every request goes through the same loop:
 4. **QA goes first.** QA maps every criterion to tests and writes them before the code exists. The service proves that the new tests fail on the old code.
 5. **Builder codes.** The builder makes the tests pass. It can't edit QA's tests.
 6. **QA checks.** QA reads the result and adds what's missing.
-7. **Gate.** The gate is service code, not a prompt. It runs every test twice on the exact commit and checks coverage and the red proofs.
+7. **Gate.** The gate is service code, not a prompt. It runs the whole test suite on the exact commit, runs the criterion tests a second time to catch flaky ones, and checks coverage and the red proofs.
 8. **Reviewer.** A separate reviewer gives a verdict bound to that commit. Critical and high findings send the run back for a fix round.
 9. **PR, merge, deploy check.** The pull request lands in the thread with its buttons. After the merge the service waits for the deploy job and runs a check that the merge commit is live.
 
-The three roles never mix: the builder never writes tests, QA never writes product code, and the reviewer writes nothing at all. Do the fix rounds really happen? Oh yes: the reviewer sent 122 runs back at least once (187 times in total), and 87 runs went back from the QA and gate step (138 times).
+The three roles never mix: the builder never writes tests, QA never writes product code, and the reviewer writes nothing at all. Do the fix rounds really happen? Oh yes: the reviewer sent 122 runs back at least once (at least 187 times in total), and 87 runs went back from the QA and gate step (at least 138 times).
 
 The service also watches Linear. An issue that I file by hand in Backlog or Todo starts by itself, in priority order.
 
@@ -122,36 +122,38 @@ Gladius leads with 81 tasks. Kids have a lot of ideas!
 
 ## The numbers
 
-![207 autopilot tasks from 2026-11-17 to 2026-12-28: 193 done, 167 finished on its own, 53 got stuck at least once, 29 needed me, 10 canceled, 4 still running.](/images/posts/inside-my-autopilot-stats.jpg)
+![207 autopilot tasks from 2026-11-17 to 2026-12-28: 193 done, 167 finished on its own, 56 got stuck at least once, 29 needed me, 10 canceled, 4 still running.](/images/posts/inside-my-autopilot-stats.jpg)
 
 All tasks from the first run on 2026-11-17 to 2026-12-28:
 
 - **207 tasks.** One task is one run, one issue.
 - **193 done.** 184 of them merged, and for 127 the service verified the live deploy. 9 closed as done without a merge.
 - **167 finished on their own.** Done, merged, and I did nothing besides the request (and a Merge click where a project wants one). That's 81% of all tasks.
-- **53 got stuck at least once.** About a quarter.
-- **29 needed me.** I answered a question in 10 runs, resumed a blocked run in 13 and canceled 10 (some runs had more than one).
+- **56 got stuck at least once.** More than a quarter.
+- **29 needed me.** I answered a question in 10 runs and canceled 10. 13 blocked runs were resumed, by me or, later, by the control room, and I count every resume here (some runs had more than one of these).
 
 What happened to the stuck ones?
 
-![What happened to the 53 tasks that got stuck: 39 finished on their own, 12 needed me, 2 other.](/images/posts/inside-my-autopilot-stuck.jpg)
+![What happened to the 56 tasks that got stuck: 39 finished on their own, 15 needed me, 2 other.](/images/posts/inside-my-autopilot-stuck.jpg)
 
-Three out of four stuck tasks recovered and finished without me. The other 2 are still running or closed without a merge. 42 runs got a stall nudge, and 31 started moving again after it. 22 failed the nudges and went to the control room, 7 got a fresh session after they made no progress, and 10 sat in the blocked state at some point.
+Seven out of ten stuck tasks (39 of 56) recovered and finished without me. The other 2 are still running or closed without a merge. 42 runs got a stall nudge, and 31 started moving again after it. 22 failed the nudges and went to the control room, 7 got a fresh session after they made no progress, and 13 sat in the blocked state at some point.
 
 ## How I counted (and where it can lie)
 
-All numbers come from the autopilot service itself: its run store (phases, questions, resumes, pull requests, deploys) and its log (nudges, failed recoveries, restarts). One script counts them into one summary file, and every number here traces to it. This run isn't counted.
+All numbers come from the autopilot service itself: its run store (phases, questions, resumes, pull requests, deploys) and its log (nudges, failed recoveries, restarts). One script counts them into one summary file, and every number here traces to it. The count stops on 2026-12-28, and this run isn't counted.
 
 - **Done** means the run reached its done phase.
 - **Stuck** means at least one of: a blocked phase, a stall nudge, a failed health recovery, or a restart after no progress.
 - **Finished on its own** means done, merged, and no manual intervention.
-- **Needed me** means I answered a question, resumed the run or canceled it.
+- **Needed me** means I answered a question, the run was resumed from the blocked state, or it was canceled. The control room did some of the resumes, but I count them all, to stay on the safe side.
+
+The early phase history isn't complete, and a run can only be resumed from the blocked state, so a resume also marks a run as blocked.
 
 Where can it lie? The stall signals exist only from 2026-12-12, so the first weeks count only blocked runs and restarts. My messages in a thread that weren't questions aren't counted. And I kept changing the autopilot while it worked, so the early weeks and the late weeks aren't the same system.
 
 ## Summary
 
-From a Slack message (or a voice note) to a live merge: 207 tasks in six weeks, 81% finished with no help from me, and three out of four stuck tasks recovered by themselves. The trick isn't a smarter model. It's the boring stuff around it: separate roles, a gate in code, checkpoints, and a service that notices silence.
+From a Slack message (or a voice note) to a live merge: 207 tasks in six weeks, 81% finished with no help from me, and seven out of ten stuck tasks recovered by themselves. The trick isn't a smarter model. It's the boring stuff around it: separate roles, a gate in code, checkpoints, and a service that notices silence.
 
 Thanks for reading!
 
