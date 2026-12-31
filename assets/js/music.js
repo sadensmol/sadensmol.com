@@ -1,24 +1,8 @@
 (function () {
   var COPIED_MS = 2000;
-  var OWN_HANDLER = "#player, .track-toggle, .track-play, .track-share, .track-download, .album-play, .album-stop, .album-shuffle, a[href]";
-  var IGNORED_KEYS = [
-    "Escape",
-    "Tab",
-    "Shift",
-    "Control",
-    "Alt",
-    "AltGraph",
-    "Meta",
-    "CapsLock",
-    "NumLock",
-    "ScrollLock",
-    "Fn",
-    "FnLock",
-  ];
-
-  var audio = document.getElementById("player").querySelector("audio");
+  var player = document.getElementById("player");
+  var audio = player.querySelector("audio");
   var sharedPage = null;
-  var waitController = null;
 
   function share(link, title) {
     var url = new URL(link.getAttribute("href"), window.location.href).href;
@@ -54,46 +38,6 @@
 
   function markPlayed() {
     history.replaceState(Object.assign({}, history.state, { played: true }), "");
-  }
-
-  function endRefusedStart() {
-    if (waitController) waitController.abort();
-    waitController = null;
-  }
-
-  function waitForUserAction(src) {
-    endRefusedStart();
-    if (!audio.paused || audio.getAttribute("src") !== src) return;
-
-    waitController = new AbortController();
-    var signal = waitController.signal;
-
-    function startOnAction(event) {
-      if (event.type === "keydown" && IGNORED_KEYS.includes(event.key)) return;
-      if (event.target.closest && event.target.closest(OWN_HANDLER)) return;
-
-      if (!audio.paused || audio.getAttribute("src") !== src) {
-        endRefusedStart();
-        return;
-      }
-
-      // The browser refuses a touchend that ends a scroll, so an attempt alone does not end the wait.
-      playAudio();
-    }
-
-    ["click", "keydown", "touchend"].forEach(function (type) {
-      document.addEventListener(type, startOnAction, { capture: true, passive: true, signal: signal });
-    });
-    // The events of the song before this one can arrive late, so they end nothing by themselves.
-    ["play", "playing", "emptied"].forEach(function (type) {
-      audio.addEventListener(
-        type,
-        function () {
-          if (!audio.paused || audio.getAttribute("src") !== src) endRefusedStart();
-        },
-        { signal: signal }
-      );
-    });
   }
 
   function drawRows() {
@@ -211,10 +155,8 @@
     sharedPage = currentPage();
     if (history.state && history.state.played) return;
 
-    var link = shared.querySelector(".track-play");
-    link.click();
+    player.playTrack(shared.querySelector(".track-play"), { shared: true });
     markPlayed();
-    waitForUserAction(link.getAttribute("href"));
   }
 
   ["play", "pause", "ended", "emptied"].forEach(function (type) {
