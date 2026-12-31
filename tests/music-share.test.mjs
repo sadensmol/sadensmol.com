@@ -1043,3 +1043,59 @@ test('a non-policy start failure leaves no gesture retry', async (t) => {
 
   assert.deepEqual([song(page), prompt.hidden, play.mock.callCount()], [SECOND_WAITS, true, 1]);
 });
+
+test('returning to a cached blocked link keeps Play and the page gesture retry', async (t) => {
+  const prompt = Object.assign(new FakeElement(), { hidden: true, textContent: 'Play' });
+  const querySelector = FakeElement.prototype.querySelector;
+  t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
+    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+  });
+  const page = await openSettled({ query: '?play=second', refusesPlay: true });
+  assert.deepEqual([song(page), prompt.hidden], [SECOND_WAITS, false]);
+  const load = t.mock.method(page.audio, 'load');
+  let saved;
+  t.mock.method(sessionStorage, 'setItem', (_key, value) => { saved = value; });
+  t.mock.method(sessionStorage, 'getItem', () => saved ?? null);
+
+  window.dispatch('pagehide', { persisted: true });
+  window.dispatch('pageshow', { persisted: true });
+  await nextTurn();
+
+  assert.deepEqual([song(page), prompt.hidden, page.audio.plays, load.mock.callCount()], [SECOND_WAITS, false, 1, 0]);
+
+  page.audio.refusesPlay = false;
+  await act(page, 'click');
+  assert.deepEqual([song(page), prompt.hidden, page.audio.plays, load.mock.callCount()], [SECOND_STARTED, true, 2, 0]);
+});
+
+test('allowed playback and unusable share IDs never reveal Play', async (t) => {
+  let hidden;
+  let revealed;
+  const prompt = new FakeElement();
+  Object.defineProperty(prompt, 'hidden', {
+    get: () => hidden,
+    set(value) {
+      hidden = value;
+      if (!value) revealed = true;
+    },
+  });
+  const querySelector = FakeElement.prototype.querySelector;
+  t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
+    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+  });
+
+  for (const [query, saved, expected] of [
+    ['?play=second', null, SECOND_STARTED],
+    ['?play=first', { ...SAVED, playing: false }, { ...FIRST_AT_30, time: 0 }],
+    ...['', '?play=', '?play=missing-fixture-id'].flatMap((query) => [
+      [query, SAVED, FIRST_AT_30],
+      [query, null, NO_SONG],
+    ]),
+  ]) {
+    hidden = true;
+    revealed = false;
+    const page = await openSettled({ query, saved, state: null });
+
+    assert.deepEqual([song(page), prompt.hidden, revealed], [expected, true, false], query || 'no play parameter');
+  }
+});
