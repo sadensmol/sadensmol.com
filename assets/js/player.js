@@ -321,8 +321,18 @@
 
   function restore() {
     var state = readState();
-    if (state) load(state);
-    else stop();
+    if (!state) {
+      stop();
+      return;
+    }
+
+    if (sharedStart && audio.paused && !state.playing &&
+        state.src === audio.getAttribute("src") && state.title === titleEl.textContent) {
+      if (audio.currentTime !== state.time) audio.currentTime = state.time;
+      return;
+    }
+
+    load(state);
   }
 
   function playTrack(link, { shared = false } = {}) {
