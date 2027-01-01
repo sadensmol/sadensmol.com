@@ -1,5 +1,20 @@
 (function () {
   var KEY = "player";
+  var OWN_HANDLER = "#player, .track-toggle, .track-play, .track-share, .track-download, .album-play, .album-stop, .album-shuffle, a[href]";
+  var IGNORED_KEYS = [
+    "Escape",
+    "Tab",
+    "Shift",
+    "Control",
+    "Alt",
+    "AltGraph",
+    "Meta",
+    "CapsLock",
+    "NumLock",
+    "ScrollLock",
+    "Fn",
+    "FnLock",
+  ];
 
   var player = document.getElementById("player");
   if (!player) return;
@@ -8,6 +23,8 @@
   var audio = player.querySelector("audio");
   var prevButton = player.querySelector(".player-prev");
   var nextButton = player.querySelector(".player-next");
+  var autoplayButton = player.querySelector(".player-autoplay");
+  var sharedStart = null;
   var bound = new WeakSet();
   var tracks = [];
   var albums = [];
@@ -84,7 +101,60 @@
     played = [];
   }
 
-  function load(state) {
+  function clearSharedStart() {
+    if (sharedStart && sharedStart.controller) sharedStart.controller.abort();
+    sharedStart = null;
+    if (autoplayButton) autoplayButton.hidden = true;
+  }
+
+  function retrySharedStart() {
+    if (!sharedStart || !sharedStart.controller || sharedStart.retrying || !audio.paused) return;
+
+    sharedStart.retrying = true;
+    startAudio(sharedStart);
+  }
+
+  function waitForGesture(attempt) {
+    attempt.controller = new AbortController();
+    var signal = attempt.controller.signal;
+    if (autoplayButton) autoplayButton.hidden = false;
+
+    function retryOnGesture(event) {
+      if (event.type === "keydown" && IGNORED_KEYS.includes(event.key)) return;
+      if (event.target.closest && event.target.closest(OWN_HANDLER)) return;
+
+      retrySharedStart();
+    }
+
+    ["click", "keydown", "touchend"].forEach(function (type) {
+      document.addEventListener(type, retryOnGesture, { capture: true, passive: true, signal: signal });
+    });
+    ["play", "playing"].forEach(function (type) {
+      audio.addEventListener(type, function () {
+        if (!audio.paused) clearSharedStart();
+      }, { signal: signal });
+    });
+  }
+
+  function startAudio(attempt) {
+    audio.play().then(function () {
+      if (attempt && attempt === sharedStart) clearSharedStart();
+    }, function (err) {
+      console.warn("cannot start the song:", err);
+      if (!attempt || attempt !== sharedStart) return;
+
+      if (err.name !== "NotAllowedError" || !audio.paused) {
+        clearSharedStart();
+        return;
+      }
+
+      attempt.retrying = false;
+      if (!attempt.controller) waitForGesture(attempt);
+    });
+  }
+
+  function load(state, shared) {
+    clearSharedStart();
     titleEl.textContent = state.title;
     audio.src = state.src;
     audio.currentTime = state.time;
@@ -93,12 +163,12 @@
     markCurrent(state.src);
     if (!state.playing) return;
 
-    audio.play().catch(function (err) {
-      console.warn("cannot start the song:", err);
-    });
+    if (shared) sharedStart = { controller: null, retrying: false };
+    startAudio(sharedStart);
   }
 
   function stop() {
+    clearSharedStart();
     audio.pause();
     audio.removeAttribute("src");
     // Removing src alone keeps the old song loaded in the controls.
@@ -116,8 +186,8 @@
     }
   }
 
-  function play(song) {
-    load({ src: song.src, title: song.title, time: 0, playing: true });
+  function play(song, shared) {
+    load({ src: song.src, title: song.title, time: 0, playing: true }, shared);
   }
 
   function songOf(link) {
@@ -147,11 +217,11 @@
     return tracks.length > 0 ? [{ id: null, element: null, songs: tracks.map(songOf) }] : [];
   }
 
-  function playIn(album, song) {
+  function playIn(album, song, shared) {
     queue = album;
     round = [song.src];
     played = [];
-    play(song);
+    play(song, shared);
   }
 
   function playAlbum(section) {
@@ -251,8 +321,27 @@
 
   function restore() {
     var state = readState();
-    if (state) load(state);
-    else stop();
+    if (!state) {
+      stop();
+      return;
+    }
+
+    if (sharedStart && audio.paused && !state.playing &&
+        state.src === audio.getAttribute("src") && state.title === titleEl.textContent) {
+      if (audio.currentTime !== state.time) audio.currentTime = state.time;
+      return;
+    }
+
+    load(state);
+  }
+
+  function playTrack(link, { shared = false } = {}) {
+    var song = songOf(link);
+    var album = albums.find(function (each) {
+      return holds(each, song.src);
+    });
+    if (album) playIn(album, song, shared);
+    else play(song, shared);
   }
 
   function collectTracks() {
@@ -270,18 +359,15 @@
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
         event.preventDefault();
-        var song = songOf(link);
-        var album = albums.find(function (each) {
-          return holds(each, song.src);
-        });
-        if (album) playIn(album, song);
-        else play(song);
+        playTrack(link);
       });
     });
   }
 
   audio.onended = playNext;
 
+  player.playTrack = playTrack;
+  if (autoplayButton) autoplayButton.addEventListener("click", retrySharedStart);
   player.querySelector(".player-close").addEventListener("click", close);
   bindSkip(prevButton, playPrevious);
   bindSkip(nextButton, playNext);

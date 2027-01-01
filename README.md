@@ -19,6 +19,8 @@ The Music page groups the songs into albums. The page shows one album at a time,
 
 The player bar at the top of every page has Previous and Next buttons. Next plays the song that would follow when the current song ends. Previous goes back through the songs that played in the album, or to the song before the current one when none did. Headphone buttons, lock-screen controls and media keys skip songs in the same way, in browsers that support the Media Session API.
 
+Opening a shared song link starts that song when the browser allows autoplay. If the browser blocks it, select **Play linked track** in the player.
+
 To add a song to an album:
 
 1. Put the audio file (`.mp3` or `.m4a`) in `static/music/`, named `<title>.<extension>`.
