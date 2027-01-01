@@ -4,7 +4,12 @@
     <button type="button" class="player-prev" aria-label="Previous song" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="5" y="5" width="2" height="14"/><path d="M19 5v14L8 12z"/></svg></button>
     <button type="button" class="player-next" aria-label="Next song" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 5v14l11-7z"/><rect x="17" y="5" width="2" height="14"/></svg></button>
     <audio controls preload="metadata"></audio>
-    <button type="button" class="player-autoplay" hidden>Play linked track</button>
     <button type="button" class="player-close" aria-label="Close player">&times;</button>
+  </div>
+  <div class="player-autoplay-prompt" role="status" aria-live="polite" hidden>
+    <div class="player-autoplay-inner">
+      <p class="player-autoplay-text">Browser blocked autoplay for &ldquo;<strong class="player-autoplay-title"></strong>&rdquo;.</p>
+      <button type="button" class="player-autoplay"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>Play</button>
+    </div>
   </div>
 </div>

@@ -926,10 +926,15 @@ test('H-d the Music page without an id waits for no action', async () => {
 });
 
 test('a policy refusal shows Play until a page gesture starts the linked track', async (t) => {
-  const prompt = Object.assign(new FakeElement(), { hidden: true, textContent: 'Play' });
+  const prompt = Object.assign(new FakeElement(), { hidden: true });
+  const button = Object.assign(new FakeElement(), { textContent: 'Play' });
   const querySelector = FakeElement.prototype.querySelector;
   t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
-    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return prompt;
+      if (selector === '.player-autoplay') return button;
+    }
+    return querySelector.call(this, selector);
   });
   const page = await openSettled({ query: '?play=second', refusesPlay: true });
 
@@ -944,10 +949,15 @@ test('a policy refusal shows Play until a page gesture starts the linked track',
 });
 
 test('the Play button retries the linked track within its click', async (t) => {
-  const prompt = Object.assign(new FakeElement(), { hidden: true, textContent: 'Play' });
+  const prompt = Object.assign(new FakeElement(), { hidden: true });
+  const button = Object.assign(new FakeElement(), { textContent: 'Play' });
   const querySelector = FakeElement.prototype.querySelector;
   t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
-    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return prompt;
+      if (selector === '.player-autoplay') return button;
+    }
+    return querySelector.call(this, selector);
   });
   const page = await openSettled({ query: '?play=second', refusesPlay: true });
   const load = t.mock.method(page.audio, 'load');
@@ -959,7 +969,7 @@ test('the Play button retries the linked track within its click', async (t) => {
     target: { closest: (selector) => selector.split(', ').includes('#player') ? page.player : null },
   });
   assert.equal(page.audio.plays, attempts, 'the page gesture handler ignores player controls');
-  prompt.click({ target: prompt, currentTarget: prompt });
+  button.click({ target: button, currentTarget: button });
 
   assert.equal(page.audio.plays, attempts + 1, 'one play call within the native click');
   await nextTurn();
@@ -967,19 +977,24 @@ test('the Play button retries the linked track within its click', async (t) => {
 });
 
 test('the Play button stays available only after a repeated policy refusal', async (t) => {
-  const prompt = Object.assign(new FakeElement(), { hidden: true, textContent: 'Play' });
+  const prompt = Object.assign(new FakeElement(), { hidden: true });
+  const button = Object.assign(new FakeElement(), { textContent: 'Play' });
   const querySelector = FakeElement.prototype.querySelector;
   t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
-    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return prompt;
+      if (selector === '.player-autoplay') return button;
+    }
+    return querySelector.call(this, selector);
   });
   const page = await openSettled({ query: '?play=second', refusesPlay: true });
 
-  prompt.click({ target: prompt, currentTarget: prompt });
+  button.click({ target: button, currentTarget: button });
   await nextTurn();
   assert.deepEqual([song(page), prompt.hidden, page.audio.plays], [SECOND_WAITS, false, 2]);
 
   const play = t.mock.method(page.audio, 'play', () => Promise.reject(new DOMException('unsupported', 'NotSupportedError')));
-  prompt.click({ target: prompt, currentTarget: prompt });
+  button.click({ target: button, currentTarget: button });
   await nextTurn();
   await act(page, 'click');
   assert.deepEqual([song(page), prompt.hidden, play.mock.callCount()], [SECOND_WAITS, true, 1]);
@@ -987,16 +1002,22 @@ test('the Play button stays available only after a repeated policy refusal', asy
 
 test('closing the player or replacing its track removes the Play prompt', async (t) => {
   let prompt;
+  let button;
   const querySelector = FakeElement.prototype.querySelector;
   t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
-    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return prompt;
+      if (selector === '.player-autoplay') return button;
+    }
+    return querySelector.call(this, selector);
   });
 
   for (const [changeSelection, expected] of [
     [(page) => page.close.click(), { ...NO_SONG, title: SECOND.title }],
     [(page) => page.rows[0].children['.track-play'].click(), { ...FIRST_AT_30, time: 0, paused: true }],
   ]) {
-    prompt = Object.assign(new FakeElement(), { hidden: true, textContent: 'Play' });
+    prompt = Object.assign(new FakeElement(), { hidden: true });
+    button = Object.assign(new FakeElement(), { textContent: 'Play' });
     const page = await openSettled({ query: '?play=second', refusesPlay: true });
     assert.equal(prompt.hidden, false);
 
@@ -1008,10 +1029,15 @@ test('closing the player or replacing its track removes the Play prompt', async 
 });
 
 test('a late policy refusal cannot revive Play after the same track is selected again', async (t) => {
-  const prompt = Object.assign(new FakeElement(), { hidden: true, textContent: 'Play' });
+  const prompt = Object.assign(new FakeElement(), { hidden: true });
+  const button = Object.assign(new FakeElement(), { textContent: 'Play' });
   const querySelector = FakeElement.prototype.querySelector;
   t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
-    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return prompt;
+      if (selector === '.player-autoplay') return button;
+    }
+    return querySelector.call(this, selector);
   });
   const page = await openSettled({ query: '?play=second', refusesPlay: true });
   assert.equal(prompt.hidden, false);
@@ -1019,7 +1045,7 @@ test('a late policy refusal cannot revive Play after the same track is selected 
   const play = t.mock.method(page.audio, 'play', () => Promise.reject(new DOMException('unsupported', 'NotSupportedError')));
   play.mock.mockImplementationOnce(() => late.promise);
 
-  prompt.click({ target: prompt, currentTarget: prompt });
+  button.click({ target: button, currentTarget: button });
   page.rows[1].children['.track-play'].click();
   await nextTurn();
   assert.deepEqual([song(page), prompt.hidden, play.mock.callCount()], [SECOND_WAITS, true, 2]);
@@ -1031,10 +1057,15 @@ test('a late policy refusal cannot revive Play after the same track is selected 
 });
 
 test('a non-policy start failure leaves no gesture retry', async (t) => {
-  const prompt = Object.assign(new FakeElement(), { hidden: true, textContent: 'Play' });
+  const prompt = Object.assign(new FakeElement(), { hidden: true });
+  const button = Object.assign(new FakeElement(), { textContent: 'Play' });
   const querySelector = FakeElement.prototype.querySelector;
   t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
-    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return prompt;
+      if (selector === '.player-autoplay') return button;
+    }
+    return querySelector.call(this, selector);
   });
   const play = t.mock.method(FakeAudio.prototype, 'play', () => Promise.reject(new DOMException('unsupported', 'NotSupportedError')));
   const page = await openSettled({ query: '?play=second' });
@@ -1045,10 +1076,15 @@ test('a non-policy start failure leaves no gesture retry', async (t) => {
 });
 
 test('returning to a cached blocked link keeps Play and the page gesture retry', async (t) => {
-  const prompt = Object.assign(new FakeElement(), { hidden: true, textContent: 'Play' });
+  const prompt = Object.assign(new FakeElement(), { hidden: true });
+  const button = Object.assign(new FakeElement(), { textContent: 'Play' });
   const querySelector = FakeElement.prototype.querySelector;
   t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
-    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return prompt;
+      if (selector === '.player-autoplay') return button;
+    }
+    return querySelector.call(this, selector);
   });
   const page = await openSettled({ query: '?play=second', refusesPlay: true });
   assert.deepEqual([song(page), prompt.hidden], [SECOND_WAITS, false]);
@@ -1072,6 +1108,7 @@ test('allowed playback and unusable share IDs never reveal Play', async (t) => {
   let hidden;
   let revealed;
   const prompt = new FakeElement();
+  const button = new FakeElement();
   Object.defineProperty(prompt, 'hidden', {
     get: () => hidden,
     set(value) {
@@ -1081,7 +1118,11 @@ test('allowed playback and unusable share IDs never reveal Play', async (t) => {
   });
   const querySelector = FakeElement.prototype.querySelector;
   t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
-    return selector === '.player-autoplay' && this.children.audio ? prompt : querySelector.call(this, selector);
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return prompt;
+      if (selector === '.player-autoplay') return button;
+    }
+    return querySelector.call(this, selector);
   });
 
   for (const [query, saved, expected] of [
