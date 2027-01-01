@@ -1099,3 +1099,259 @@ test('allowed playback and unusable share IDs never reveal Play', async (t) => {
     assert.deepEqual([song(page), prompt.hidden, revealed], [expected, true, false], query || 'no play parameter');
   }
 });
+
+function readPlayerPartial() {
+  const html = require('node:fs').readFileSync(new URL('../layouts/partials/player.html', import.meta.url), 'utf8');
+  const tags = [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(\/?)([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/gi)].map(
+    ([tag, slash, name, attrs]) => ({
+      tag,
+      name: name.toLowerCase(),
+      closing: slash === '/',
+      attrs,
+      classes: (attrs.match(/\sclass=(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i)?.[1] ?? '').split(/\s+/).filter(Boolean),
+      hidden: /\shidden(?:\s|=|$)/i.test(attrs),
+    }),
+  );
+  return { html, tags };
+}
+
+async function openPromptPage(t, options = {}) {
+  const partial = readPlayerPartial();
+  const promptTag = partial.tags.find(({ closing, classes }) => !closing && classes.includes('player-autoplay-prompt'));
+  const titleTag = partial.tags.find(({ closing, classes }) => !closing && classes.includes('player-autoplay-title'));
+  const buttonTag = partial.tags.find(({ closing, classes }) => !closing && classes.includes('player-autoplay'));
+  assert.ok(promptTag, 'player partial must include .player-autoplay-prompt');
+  assert.ok(titleTag, 'player partial must include .player-autoplay-title');
+  assert.ok(buttonTag, 'player partial must include .player-autoplay');
+
+  const promptBanner = new FakeElement();
+  const promptTitle = new FakeElement();
+  promptTitle.hidden = titleTag.hidden;
+  const promptButton = new FakeElement();
+  promptButton.hidden = buttonTag.hidden;
+  promptBanner.children = {
+    '.player-autoplay-title': promptTitle,
+    '.player-autoplay': promptButton,
+  };
+
+  let revealed = false;
+  let hidden = promptTag.hidden;
+  Object.defineProperty(promptBanner, 'hidden', {
+    get: () => hidden,
+    set(value) {
+      hidden = Boolean(value);
+      if (!hidden) revealed = true;
+    },
+  });
+
+  FakeElement.prototype.querySelector.mock?.restore();
+  const querySelector = FakeElement.prototype.querySelector;
+  t.mock.method(FakeElement.prototype, 'querySelector', function (selector) {
+    if (this.children.audio) {
+      if (selector === '.player-autoplay-prompt') return promptBanner;
+      if (selector === '.player-autoplay-title') return promptTitle;
+      if (selector === '.player-autoplay') return promptButton;
+    }
+    return querySelector.call(this, selector);
+  });
+
+  const page = await openSettled(options);
+  return {
+    ...page,
+    partial,
+    promptBanner,
+    promptTitle,
+    promptButton,
+    wasRevealed: () => revealed,
+  };
+}
+
+test('blocked direct link shows the prompt banner with the song title and Play label', async (t) => {
+  const page = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+
+  const promptMatch = page.partial.html.match(/<div\b[^>]*class="[^"]*\bplayer-autoplay-prompt\b[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i);
+  const buttonMatch = page.partial.html.match(/<button\b[^>]*class="[^"]*\bplayer-autoplay\b[^"]*"[^>]*>([\s\S]*?)<\/button>/i);
+  assert.ok(promptMatch, 'player partial must render .player-autoplay-prompt inside #player');
+  assert.ok(buttonMatch, 'player partial must render .player-autoplay button');
+  const promptText = promptMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const buttonLabel = buttonMatch[1].replace(/<svg[\s\S]*?<\/svg>/gi, '').replace(/<[^>]+>/g, '').trim();
+
+  assert.match(promptText, /autoplay/i);
+  assert.equal(buttonLabel, 'Play');
+  assert.deepEqual(song(page), SECOND_WAITS);
+  assert.equal(page.promptBanner.hidden, false);
+  assert.equal(page.promptTitle.textContent, SECOND.title);
+  assert.equal(page.promptButton.getAttribute('aria-label'), `Play ${SECOND.title}`);
+});
+
+test('opening another blocked direct link updates the prompt banner title and Play label', async (t) => {
+  const page = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+  assert.equal(page.promptTitle.textContent, SECOND.title);
+
+  page.show(rowsOf([FIRST, SECOND]), '?play=first');
+  await nextTurn();
+
+  assert.equal(page.promptBanner.hidden, false);
+  assert.equal(page.promptTitle.textContent, FIRST.title);
+  assert.equal(page.promptButton.getAttribute('aria-label'), `Play ${FIRST.title}`);
+});
+
+test('clicking the prompt Play button or acting on the page starts playback and hides the banner', async (t) => {
+  const clickPage = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+  const load = t.mock.method(clickPage.audio, 'load');
+  clickPage.audio.refusesPlay = false;
+  const attempts = clickPage.audio.plays;
+
+  clickPage.promptButton.click({ target: clickPage.promptButton, currentTarget: clickPage.promptButton });
+
+  assert.equal(clickPage.audio.plays, attempts + 1);
+  await nextTurn();
+  assert.deepEqual(
+    [song(clickPage), clickPage.promptBanner.hidden, clickPage.promptTitle.textContent, load.mock.callCount()],
+    [SECOND_STARTED, true, '', 0],
+  );
+
+  for (const [type, how] of [
+    ['click', {}],
+    ['touchend', {}],
+    ['keydown', { key: 'a' }],
+  ]) {
+    const gesturePage = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+    gesturePage.audio.refusesPlay = false;
+
+    await act(gesturePage, type, how);
+
+    assert.deepEqual(
+      [song(gesturePage), gesturePage.promptBanner.hidden, gesturePage.promptTitle.textContent],
+      [SECOND_STARTED, true, ''],
+      type,
+    );
+  }
+});
+
+test('interactive controls, ignored keys, and repeated policy refusals keep the prompt banner visible', async (t) => {
+  const page = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+  page.audio.refusesPlay = false;
+
+  await act(page, 'click', { inside: '#player' });
+  await act(page, 'click', { inside: 'a[href]' });
+  await act(page, 'keydown', { key: 'Escape' });
+  await act(page, 'keydown', { key: 'Tab' });
+
+  assert.deepEqual(
+    [song(page), page.promptBanner.hidden, page.promptTitle.textContent, page.audio.plays],
+    [SECOND_WAITS, false, SECOND.title, 1],
+  );
+
+  page.audio.refusesPlay = true;
+  page.promptButton.click({ target: page.promptButton, currentTarget: page.promptButton });
+  await nextTurn();
+
+  assert.deepEqual(
+    [song(page), page.promptBanner.hidden, page.promptTitle.textContent, page.audio.plays],
+    [SECOND_WAITS, false, SECOND.title, 2],
+  );
+});
+
+test('native play, track switch, close, and non-policy errors hide the prompt banner and clear gesture listeners', async (t) => {
+  const nativePage = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+  nativePage.audio.paused = false;
+  nativePage.audio.fire('play');
+  await nextTurn();
+  assert.deepEqual(
+    [nativePage.promptBanner.hidden, nativePage.promptTitle.textContent, nativePage.document.listeners],
+    [true, '', []],
+  );
+
+  for (const [name, dismiss] of [
+    ['track switch', (page) => page.rows[0].children['.track-play'].click()],
+    ['close player', (page) => page.close.click()],
+  ]) {
+    const page = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+    dismiss(page);
+    await nextTurn();
+    assert.deepEqual(
+      [page.promptBanner.hidden, page.promptTitle.textContent, page.document.listeners],
+      [true, '', []],
+      name,
+    );
+  }
+
+  for (const [name, error] of [
+    ['NotSupportedError', new DOMException('unsupported', 'NotSupportedError')],
+    ['plain error', new Error('network failed')],
+  ]) {
+    const page = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+    const play = t.mock.method(page.audio, 'play', () => Promise.reject(error));
+    page.promptButton.click({ target: page.promptButton, currentTarget: page.promptButton });
+    await nextTurn();
+    await act(page, 'click');
+    assert.deepEqual(
+      [page.promptBanner.hidden, page.promptTitle.textContent, page.document.listeners, play.mock.callCount()],
+      [true, '', [], 1],
+      name,
+    );
+  }
+});
+
+test('bfcache return keeps the blocked prompt banner active and late refusals cannot revive it', async (t) => {
+  const page = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+  const load = t.mock.method(page.audio, 'load');
+  let saved;
+  t.mock.method(sessionStorage, 'setItem', (_key, value) => {
+    saved = value;
+  });
+  t.mock.method(sessionStorage, 'getItem', () => saved ?? null);
+
+  window.dispatch('pagehide', { persisted: true });
+  window.dispatch('pageshow', { persisted: true });
+  await nextTurn();
+
+  assert.deepEqual(
+    [song(page), page.promptBanner.hidden, page.promptTitle.textContent, page.audio.plays, load.mock.callCount()],
+    [SECOND_WAITS, false, SECOND.title, 1, 0],
+  );
+
+  page.audio.refusesPlay = false;
+  await act(page, 'click');
+  assert.deepEqual(
+    [song(page), page.promptBanner.hidden, page.promptTitle.textContent, page.audio.plays],
+    [SECOND_STARTED, true, '', 2],
+  );
+
+  const latePage = await openPromptPage(t, { query: '?play=second', refusesPlay: true });
+  const late = Promise.withResolvers();
+  const play = t.mock.method(latePage.audio, 'play', () => Promise.reject(new DOMException('unsupported', 'NotSupportedError')));
+  play.mock.mockImplementationOnce(() => late.promise);
+
+  latePage.promptButton.click({ target: latePage.promptButton, currentTarget: latePage.promptButton });
+  latePage.rows[1].children['.track-play'].click();
+  await nextTurn();
+  late.reject(new DOMException('refused', 'NotAllowedError'));
+  await nextTurn();
+  await act(latePage, 'click');
+
+  assert.deepEqual(
+    [song(latePage), latePage.promptBanner.hidden, latePage.promptTitle.textContent, play.mock.callCount()],
+    [SECOND_WAITS, true, '', 2],
+  );
+});
+
+test('allowed autoplay and missing, empty, or unknown play parameters never reveal the prompt banner', async (t) => {
+  for (const [query, saved, expected] of [
+    ['?play=second', null, SECOND_STARTED],
+    ['?play=first', { ...SAVED, playing: false }, { ...FIRST_AT_30, time: 0 }],
+    ...['', '?play=', '?play=missing-fixture-id'].flatMap((query) => [
+      [query, SAVED, FIRST_AT_30],
+      [query, null, NO_SONG],
+    ]),
+  ]) {
+    const page = await openPromptPage(t, { query, saved, state: null });
+
+    assert.deepEqual(
+      [song(page), page.promptBanner.hidden, page.wasRevealed(), page.promptTitle.textContent],
+      [expected, true, false, ''],
+      query || 'no play parameter',
+    );
+  }
+});
