@@ -23,6 +23,8 @@
   var audio = player.querySelector("audio");
   var prevButton = player.querySelector(".player-prev");
   var nextButton = player.querySelector(".player-next");
+  var autoplayPrompt = player.querySelector(".player-autoplay-prompt");
+  var autoplayTitle = player.querySelector(".player-autoplay-title");
   var autoplayButton = player.querySelector(".player-autoplay");
   var sharedStart = null;
   var bound = new WeakSet();
@@ -104,7 +106,8 @@
   function clearSharedStart() {
     if (sharedStart && sharedStart.controller) sharedStart.controller.abort();
     sharedStart = null;
-    if (autoplayButton) autoplayButton.hidden = true;
+    if (autoplayPrompt) autoplayPrompt.hidden = true;
+    if (autoplayTitle) autoplayTitle.textContent = "";
   }
 
   function retrySharedStart() {
@@ -117,7 +120,9 @@
   function waitForGesture(attempt) {
     attempt.controller = new AbortController();
     var signal = attempt.controller.signal;
-    if (autoplayButton) autoplayButton.hidden = false;
+    if (autoplayTitle) autoplayTitle.textContent = titleEl.textContent;
+    if (autoplayButton) autoplayButton.setAttribute("aria-label", `Play ${titleEl.textContent}`);
+    if (autoplayPrompt) autoplayPrompt.hidden = false;
 
     function retryOnGesture(event) {
       if (event.type === "keydown" && IGNORED_KEYS.includes(event.key)) return;
@@ -143,7 +148,7 @@
       console.warn("cannot start the song:", err);
       if (!attempt || attempt !== sharedStart) return;
 
-      if (err.name !== "NotAllowedError" || !audio.paused) {
+      if (!err || err.name !== "NotAllowedError" || !audio.paused) {
         clearSharedStart();
         return;
       }
